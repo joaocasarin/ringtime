@@ -1,0 +1,29 @@
+{
+  "fill" : {
+    "solid" : "srgb:0.03922,0.13333,0.22353,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "ringtime-symbol.svg",
+          "name" : "ringtime-symbol"
+        }
+      ],
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

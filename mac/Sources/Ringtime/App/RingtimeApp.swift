@@ -22,7 +22,7 @@ struct RingtimeApp: App {
                 .environment(delegate.store)
         }
 
-        MenuBarExtra("Ringtime", systemImage: "timer") {
+        MenuBarExtra("Ringtime", image: .menuBarIcon) {
             MenuBarView()
                 .environment(delegate.store)
         }
