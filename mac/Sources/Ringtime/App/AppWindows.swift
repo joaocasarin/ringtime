@@ -12,6 +12,11 @@ enum MainWindow {
     }
 }
 
+extension NSWindow {
+    /// The main and Settings windows; not overlays, menus, alerts or the About panel.
+    var isAppWindow: Bool { styleMask.contains(.titled) && !(self is NSPanel) }
+}
+
 enum SettingsWindow {
     /// Brings Ringtime to the front first, since Settings may be opened from the menu bar.
     static func open(_ openSettings: OpenSettingsAction) {

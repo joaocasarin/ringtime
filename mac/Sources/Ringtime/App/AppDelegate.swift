@@ -82,8 +82,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification, object: nil, queue: .main
         ) { [weak self] note in
-            guard let window = note.object as? NSWindow, !(window is NSPanel) else { return }
-            MainActor.assumeIsolated { self?.windowWillClose(window) }
+            guard let window = note.object as? NSWindow else { return }
+            MainActor.assumeIsolated {
+                // Menus and overlays post this too; only Ringtime's own windows matter.
+                guard window.isAppWindow else { return }
+                self?.windowWillClose(window)
+            }
         }
     }
 
@@ -99,7 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func windowWillClose(_ closingWindow: NSWindow) {
         DispatchQueue.main.async { [weak self] in
             let anotherWindowIsOpen = NSApp.windows.contains {
-                $0 !== closingWindow && $0.isVisible && $0.styleMask.contains(.titled) && !($0 is NSPanel)
+                $0 !== closingWindow && $0.isVisible && $0.isAppWindow
             }
             guard !anotherWindowIsOpen else { return }
             self?.store.editMode = false
