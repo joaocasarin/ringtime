@@ -11,7 +11,18 @@
 		A10000000000000000000102 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000301 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000B01 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000700;
+			remoteInfo = Ringtime;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		4F07C98E30C882E7007D2D30 /* RingtimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RingtimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000200 /* Ringtime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ringtime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000201 /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Localization; sourceTree = "<group>"; };
 		A10000000000000000000202 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -23,6 +34,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		4F07C98F30C882E7007D2D30 /* RingtimeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RingtimeTests;
+			sourceTree = "<group>";
+		};
 		A10000000000000000000400 /* Ringtime */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = Ringtime;
@@ -32,6 +48,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		4F07C98B30C882E7007D2D30 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000000000000000000501 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -48,6 +71,7 @@
 				A10000000000000000000400 /* Ringtime */,
 				A10000000000000000000601 /* Resources */,
 				A10000000000000000000602 /* Scripts */,
+				4F07C98F30C882E7007D2D30 /* RingtimeTests */,
 				A10000000000000000000603 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -76,6 +100,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000200 /* Ringtime.app */,
+				4F07C98E30C882E7007D2D30 /* RingtimeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +108,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		4F07C98D30C882E7007D2D30 /* RingtimeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F07C99230C882E7007D2D30 /* Build configuration list for PBXNativeTarget "RingtimeTests" */;
+			buildPhases = (
+				4F07C98A30C882E7007D2D30 /* Sources */,
+				4F07C98B30C882E7007D2D30 /* Frameworks */,
+				4F07C98C30C882E7007D2D30 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000B02 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4F07C98F30C882E7007D2D30 /* RingtimeTests */,
+			);
+			name = RingtimeTests;
+			packageProductDependencies = (
+			);
+			productName = RingtimeTests;
+			productReference = 4F07C98E30C882E7007D2D30 /* RingtimeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		A10000000000000000000700 /* Ringtime */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A10000000000000000000902 /* Build configuration list for PBXNativeTarget "Ringtime" */;
@@ -113,6 +161,11 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					4F07C98D30C882E7007D2D30 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
 			};
 			buildConfigurationList = A10000000000000000000901 /* Build configuration list for PBXProject "Ringtime" */;
 			developmentRegion = en;
@@ -130,11 +183,19 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000700 /* Ringtime */,
+				4F07C98D30C882E7007D2D30 /* RingtimeTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		4F07C98C30C882E7007D2D30 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000000000000000000803 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -170,6 +231,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4F07C98A30C882E7007D2D30 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000000000000000000802 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -178,6 +246,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000B02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000700 /* Ringtime */;
+			targetProxy = A10000000000000000000B01 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		A10000000000000000000301 /* InfoPlist.strings */ = {
@@ -192,6 +268,48 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		4F07C99330C882E7007D2D30 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.casarin.RingtimeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ringtime.app/Contents/MacOS/Ringtime";
+			};
+			name = Debug;
+		};
+		4F07C99430C882E7007D2D30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.casarin.RingtimeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ringtime.app/Contents/MacOS/Ringtime";
+			};
+			name = Release;
+		};
 		A10000000000000000000911 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -369,6 +487,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		4F07C99230C882E7007D2D30 /* Build configuration list for PBXNativeTarget "RingtimeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F07C99330C882E7007D2D30 /* Debug */,
+				4F07C99430C882E7007D2D30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A10000000000000000000901 /* Build configuration list for PBXProject "Ringtime" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

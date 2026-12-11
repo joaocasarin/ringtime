@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var appNapPrevention: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Unit tests run inside the app; they need none of the overlays, alerts or global shortcuts.
+        guard !isRunningTests else { return }
         notifications.setup(store: store)
         connectStore()
         registerHotKeys()
@@ -18,9 +20,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preventAppNap()
     }
 
+    private var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationWillTerminate(_ notification: Notification) {
+        guard !isRunningTests else { return }
         store.saveNow()
     }
 
