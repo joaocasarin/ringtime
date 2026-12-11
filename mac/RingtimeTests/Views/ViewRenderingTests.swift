@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 @testable import Ringtime
 
-/// Draws each screen in the states users see, to catch views that crash or collapse while building.
+/// Builds and draws each screen in the states users see, to catch views that crash or collapse.
 @MainActor
 struct ViewRenderingTests {
     let folder = TemporaryFolder()
@@ -21,23 +21,27 @@ struct ViewRenderingTests {
         return store
     }
 
-    private func render(_ view: some View, store: TimerStore) throws -> NSImage {
-        let renderer = ImageRenderer(content: view.environment(store))
-        let image = try #require(renderer.nsImage)
-        #expect(image.size.width > 0 && image.size.height > 0)
-        return image
+    /// Lays the view out and draws it in a hosting view, as a window does, and returns its size.
+    @discardableResult
+    private func render(_ view: some View, store: TimerStore) throws -> CGSize {
+        let host = NSHostingView(rootView: view.environment(store))
+        host.frame.size = host.fittingSize
+        host.layoutSubtreeIfNeeded()
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        #expect(host.bounds.width > 0 && host.bounds.height > 0)
+        return host.bounds.size
     }
 
     @Test("Main window, with timers in every state")
     func mainWindow() throws {
-        let image = try render(MainView(), store: makeStore())
-        #expect(image.size.width == 460)
+        #expect(try render(MainView(), store: makeStore()).width == 460)
     }
 
     @Test("Main window with no timers yet")
     func emptyMainWindow() throws {
         let store = TimerStore(storage: TimerStorage(folder: folder.url), saveDelay: .seconds(60))
-        _ = try render(MainView(), store: store)
+        try render(MainView(), store: store)
     }
 
     @Test("Main window in edit mode, with both warnings showing")
@@ -50,13 +54,12 @@ struct ViewRenderingTests {
         shortcuts.problems = [ShortcutProblem(keys: "⇧⌘3", timerIndex: 2, owner: .macOS)]
         defer { shortcuts.problems = realProblems }
 
-        _ = try render(MainView(), store: store)
+        try render(MainView(), store: store)
     }
 
     @Test("Editor, for a new timer and for an existing one", arguments: [true, false])
     func editor(isNew: Bool) throws {
-        let image = try render(TimerEditorView(draft: .sample(), isNew: isNew), store: makeStore())
-        #expect(image.size.width == 420)
+        #expect(try render(TimerEditorView(draft: .sample(), isNew: isNew), store: makeStore()).width == 420)
     }
 
     @Test("Settings, including the shortcut problem list")
@@ -69,12 +72,12 @@ struct ViewRenderingTests {
         ]
         defer { shortcuts.problems = realProblems }
 
-        _ = try render(SettingsView(), store: makeStore())
+        try render(SettingsView(), store: makeStore())
     }
 
     @Test("Menu bar menu")
     func menuBar() throws {
-        _ = try render(VStack { MenuBarView() }, store: makeStore())
+        try render(VStack { MenuBarView() }, store: makeStore())
     }
 
     @Test("Overlay, for each timer, in and out of edit mode", arguments: [false, true])
@@ -82,8 +85,8 @@ struct ViewRenderingTests {
         let store = makeStore()
         store.editMode = editMode
         for timer in store.timers {
-            let image = try render(OverlayView(timerID: timer.id).frame(width: 170, height: 78), store: store)
-            #expect(image.size == CGSize(width: 170, height: 78))
+            let size = try render(OverlayView(timerID: timer.id).frame(width: 170, height: 78), store: store)
+            #expect(size == CGSize(width: 170, height: 78))
         }
     }
 
@@ -91,20 +94,20 @@ struct ViewRenderingTests {
         (CGFloat(200), 0), (70, 0), (200, 12),
     ])
     func shortcutStrip(width: CGFloat, timerIndex: Int) throws {
-        _ = try render(ShortcutStrip(timerIndex: timerIndex).frame(width: width, height: 22), store: makeStore())
+        try render(ShortcutStrip(timerIndex: timerIndex).frame(width: width, height: 22), store: makeStore())
     }
 
     @Test("Editor controls: icon grid, duration fields and sound picker")
     func editorControls() throws {
         let store = makeStore()
-        _ = try render(IconPicker(selection: .constant(TimerIcon.choices[3])), store: store)
-        _ = try render(DurationField(duration: .constant(10 * 60 + 15)), store: store)
-        _ = try render(SoundPicker(selection: .constant(TimerSound.choices[0])), store: store)
+        try render(IconPicker(selection: .constant(TimerIcon.choices[3])), store: store)
+        try render(DurationField(duration: .constant(10 * 60 + 15)), store: store)
+        try render(SoundPicker(selection: .constant(TimerSound.choices[0])), store: store)
     }
 
     @Test("Warning bar")
     func noticeBar() throws {
         let bar = NoticeBar(icon: "bell.slash.fill", message: "Message", buttonTitle: "Fix…", action: {})
-        _ = try render(bar.frame(width: 460), store: makeStore())
+        try render(bar.frame(width: 460), store: makeStore())
     }
 }
