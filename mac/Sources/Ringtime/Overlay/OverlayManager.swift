@@ -50,7 +50,9 @@ final class OverlayManager {
         }
     }
 
+    /// Frames saved before the size limits existed are shown within them.
     private func savedFrame(of timer: TimerItem) -> CGRect {
-        timer.frame?.rect ?? CGRect(origin: CGPoint(x: 100, y: 100), size: TimerItem.defaultOverlaySize)
+        let saved = timer.frame?.rect ?? CGRect(origin: CGPoint(x: 100, y: 100), size: TimerItem.defaultOverlaySize)
+        return OverlayMetrics.allowedFrame(saved)
     }
 }

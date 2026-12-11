@@ -85,4 +85,16 @@ struct OverlayManagerTests {
         manager.sync()
         #expect(try #require(manager.panel(forTimer: id)).frame == moved)
     }
+
+    @Test("A size saved before the limits existed is shown within them, from the same top-left corner")
+    func limitsOldSizes() throws {
+        let saved = CGRect(x: 1165, y: 403, width: 521, height: 474)
+        let store = makeStore([.sample(frame: OverlayFrame(saved))])
+        let manager = OverlayManager(store: store)
+        manager.sync()
+
+        let panel = try #require(manager.panel(forTimer: store.timers[0].id))
+        #expect(panel.frame == OverlayMetrics.allowedFrame(saved))
+        #expect(panel.frame.maxY == saved.maxY)
+    }
 }

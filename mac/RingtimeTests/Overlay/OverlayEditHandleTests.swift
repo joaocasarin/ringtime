@@ -50,12 +50,36 @@ struct OverlayEditHandleTests {
         #expect(window.frame.maxY == startFrame.maxY)
     }
 
-    @Test("Can't be resized smaller than the minimum size")
+    @Test("Can't be resized below the minimum size")
     func minimumSize() {
-        handle.minHeight = 40
         drag(from: NSPoint(x: startFrame.width - 5, y: 5), by: CGVector(dx: -1_000, dy: 1_000))
-        #expect(window.frame.width == OverlayMetrics.minWidth)
-        #expect(window.frame.height == 40)
+        #expect(window.frame.size == OverlayMetrics.allowedSize(.zero))
+        #expect(window.frame.maxY == startFrame.maxY)
+    }
+
+    @Test("Can't be resized above the maximum size")
+    func maximumSize() {
+        drag(from: NSPoint(x: startFrame.width - 5, y: 5), by: CGVector(dx: 5_000, dy: -5_000))
+        #expect(window.frame.size == OverlayMetrics.allowedSize(CGSize(width: 5_000, height: 5_000)))
+        #expect(window.frame.minX == startFrame.minX)
+        #expect(window.frame.maxY == startFrame.maxY)
+    }
+
+    @Test("Making it taller widens it too, so the time keeps fitting next to the icon")
+    func keepsProportions() {
+        drag(from: NSPoint(x: startFrame.width - 5, y: 5), by: CGVector(dx: 0, dy: -44))
+        #expect(window.frame.height == 100)
+        #expect(window.frame.width == 100 * OverlayMetrics.widthToHeightRange.lowerBound)
+    }
+
+    @Test("In edit mode the limits apply to the timer, not to the shortcut strip above it")
+    func limitsLeaveTheStripOut() {
+        let strip = OverlayMetrics.editStripHeight
+        window.setFrame(CGRect(x: 100, y: 500, width: 170, height: 56 + strip), display: false)
+        handle.stripHeight = strip
+
+        drag(from: NSPoint(x: 165, y: 5), by: CGVector(dx: -1_000, dy: 1_000))
+        #expect(window.frame.height == OverlayMetrics.heightRange.lowerBound + strip)
     }
 
     @Test("Reports the end of a drag once, when the mouse is released")

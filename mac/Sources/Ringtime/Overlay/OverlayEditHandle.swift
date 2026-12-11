@@ -4,7 +4,8 @@ import AppKit
 /// dragging moves the overlay, dragging the bottom-right corner resizes it.
 final class OverlayEditHandle: NSView {
     var onFinish: (() -> Void)?
-    var minHeight = OverlayMetrics.minHeight
+    /// Height of the shortcut strip on top of the window while editing; resizing leaves it as it is.
+    var stripHeight: CGFloat = 0
     /// The mouse position on screen. Global rather than per event, which keeps drags smooth while the window moves.
     var mouseLocation: () -> NSPoint = { NSEvent.mouseLocation }
     private(set) var isTracking = false
@@ -31,9 +32,14 @@ final class OverlayEditHandle: NSView {
 
         if isResizing {
             // Keeps the top-left corner in place (screen y grows upward).
-            let width = max(OverlayMetrics.minWidth, dragStartFrame.width + deltaX)
-            let height = max(minHeight, dragStartFrame.height - deltaY)
-            let resized = CGRect(x: dragStartFrame.minX, y: dragStartFrame.maxY - height, width: width, height: height)
+            let timerSize = OverlayMetrics.allowedSize(CGSize(
+                width: dragStartFrame.width + deltaX,
+                height: dragStartFrame.height - stripHeight - deltaY
+            ))
+            let height = timerSize.height + stripHeight
+            let resized = CGRect(
+                x: dragStartFrame.minX, y: dragStartFrame.maxY - height, width: timerSize.width, height: height
+            )
             window.setFrame(resized, display: true)
         } else {
             window.setFrameOrigin(CGPoint(x: dragStartFrame.minX + deltaX, y: dragStartFrame.minY + deltaY))

@@ -32,7 +32,7 @@ final class OverlayPanel: NSPanel {
         isEditing = editing
         ignoresMouseEvents = !editing
         editHandle.isHidden = !editing
-        editHandle.minHeight = OverlayMetrics.minHeight + (editing ? OverlayMetrics.editStripHeight : 0)
+        editHandle.stripHeight = editing ? OverlayMetrics.editStripHeight : 0
     }
 
     /// The window is taller than the timer while editing, to fit the shortcut strip on top.
