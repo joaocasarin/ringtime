@@ -4,7 +4,7 @@
     "mainTitle": "Timers",
     "editOverlays": "Edit overlays",
     "addTimerHelp": "Add timer",
-    "editModeHint": "Drag the overlays around the screen. The bottom-right corner resizes them.",
+    "editModeHint": "Drag the overlays around the screen. The bottom-right corner resizes them. Press Esc when you're done.",
     "emptyState": "No timers yet",
     "addTimerButton": "Add timer",
     "openAtLogin": "Open at login",

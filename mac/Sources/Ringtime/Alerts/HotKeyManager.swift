@@ -2,11 +2,16 @@ import Carbon.HIToolbox
 import OSLog
 
 /// System-wide shortcuts that work even while the game is in front:
-/// one restarts timer N, the other turns it on or off (⇧⌘N and ⌃⌘N by default).
+/// one restarts timer N, the other turns it on or off (⇧⌘N and ⌃⌘N by default),
+/// and Esc ends edit mode while it's held.
 /// Uses the Carbon hot key API, which needs no Accessibility permission.
 @MainActor
 final class HotKeyManager {
-    nonisolated enum Action { case restart, toggle }
+    nonisolated enum Action: Equatable {
+        case restart(timerIndex: Int)
+        case toggle(timerIndex: Int)
+        case endEditing
+    }
 
     private static let numberKeys = [
         kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5,
@@ -15,18 +20,21 @@ final class HotKeyManager {
     private static let signature = OSType(0x5454_4D52) // "TTMR"
     /// Hot key ids are the timer number (1…9), plus this offset for the toggle shortcuts.
     private nonisolated static let toggleIDOffset: UInt32 = 100
+    private nonisolated static let endEditingID: UInt32 = 200
 
     /// Carbon calls back through a C function, which can't capture `self`.
-    nonisolated(unsafe) private static var onPress: ((Action, Int) -> Void)?
+    nonisolated(unsafe) private static var onPress: ((Action) -> Void)?
 
     private var registeredHotKeys: [EventHotKeyRef] = []
+    private var escapeHotKey: EventHotKeyRef?
 
     isolated deinit {
         registeredHotKeys.forEach { UnregisterEventHotKey($0) }
+        if let escapeHotKey { UnregisterEventHotKey(escapeHotKey) }
     }
 
-    /// Starts listening; `onPress` gets the action and the zero-based index of the timer.
-    func start(onPress: @escaping (Action, _ timerIndex: Int) -> Void) {
+    /// Starts listening; timer actions carry the zero-based index of the timer.
+    func start(onPress: @escaping (Action) -> Void) {
         Self.onPress = onPress
         installEventHandler()
     }
@@ -39,9 +47,10 @@ final class HotKeyManager {
         let macOSShortcuts = MacOSShortcuts.enabled()
         var problems: [ShortcutProblem] = []
         for (index, key) in Self.numberKeys.prefix(TimerShortcut.count).enumerated() {
-            for (action, modifiers) in [(Action.restart, restart), (.toggle, toggle)] {
+            let actions: [(Action, ShortcutModifiers)] = [(.restart(timerIndex: index), restart), (.toggle(timerIndex: index), toggle)]
+            for (action, modifiers) in actions {
                 let keys = modifiers.symbols + "\(index + 1)"
-                let id = Self.hotKeyID(for: action, timerIndex: index)
+                let id = Self.hotKeyID(for: action)
                 if let owner = add(key: key, modifiers: modifiers.carbonFlags, id: id, keys: keys, macOSShortcuts: macOSShortcuts) {
                     problems.append(ShortcutProblem(keys: keys, timerIndex: index, owner: owner))
                 }
@@ -50,15 +59,42 @@ final class HotKeyManager {
         return problems
     }
 
-    nonisolated static func hotKeyID(for action: Action, timerIndex: Int) -> UInt32 {
-        let number = UInt32(timerIndex + 1)
-        return action == .toggle ? toggleIDOffset + number : number
+    /// Holds Esc only while edit mode needs it, so it keeps working in every other app.
+    /// Returns false if another app already holds Esc.
+    @discardableResult
+    func setEscapeEndsEditing(_ isOn: Bool) -> Bool {
+        guard isOn != (escapeHotKey != nil) else { return true }
+        if let escapeHotKey {
+            UnregisterEventHotKey(escapeHotKey)
+            self.escapeHotKey = nil
+            return true
+        }
+        let id = EventHotKeyID(signature: Self.signature, id: Self.endEditingID)
+        let status = RegisterEventHotKey(UInt32(kVK_Escape), 0, id, GetApplicationEventTarget(), 0, &escapeHotKey)
+        guard status == noErr else {
+            logger.error("Could not register Esc to end edit mode (error \(status)); another app may be using it.")
+            escapeHotKey = nil
+            return false
+        }
+        return true
     }
 
-    nonisolated static func decode(hotKeyID id: UInt32) -> (action: Action, timerIndex: Int) {
-        id > toggleIDOffset
-            ? (.toggle, Int(id - toggleIDOffset) - 1)
-            : (.restart, Int(id) - 1)
+    nonisolated static func hotKeyID(for action: Action) -> UInt32 {
+        switch action {
+        case .restart(let timerIndex): UInt32(timerIndex + 1)
+        case .toggle(let timerIndex): toggleIDOffset + UInt32(timerIndex + 1)
+        case .endEditing: endEditingID
+        }
+    }
+
+    nonisolated static func action(forHotKeyID id: UInt32) -> Action? {
+        let timers = UInt32(TimerShortcut.count)
+        return switch id {
+        case 1...timers: .restart(timerIndex: Int(id) - 1)
+        case toggleIDOffset + 1...toggleIDOffset + timers: .toggle(timerIndex: Int(id - toggleIDOffset) - 1)
+        case endEditingID: .endEditing
+        default: nil
+        }
     }
 
     private func installEventHandler() {
@@ -69,8 +105,8 @@ final class HotKeyManager {
                 event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                 nil, MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID
             )
-            let (action, timerIndex) = HotKeyManager.decode(hotKeyID: hotKeyID.id)
-            DispatchQueue.main.async { HotKeyManager.onPress?(action, timerIndex) }
+            guard let action = HotKeyManager.action(forHotKeyID: hotKeyID.id) else { return OSStatus(eventNotHandledErr) }
+            DispatchQueue.main.async { HotKeyManager.onPress?(action) }
             return noErr
         }, 1, &eventType, nil, nil)
         if status != noErr {

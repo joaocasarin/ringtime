@@ -4,7 +4,7 @@
     "mainTitle": "Temporizadores",
     "editOverlays": "Editar overlays",
     "addTimerHelp": "Adicionar temporizador",
-    "editModeHint": "Arraste os overlays pela tela. O canto inferior direito muda o tamanho.",
+    "editModeHint": "Arraste os overlays pela tela. O canto inferior direito muda o tamanho. Aperte Esc para terminar.",
     "emptyState": "Nenhum temporizador ainda",
     "addTimerButton": "Adicionar temporizador",
     "openAtLogin": "Abrir ao iniciar o Mac",

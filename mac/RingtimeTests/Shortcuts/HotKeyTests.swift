@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Carbon.HIToolbox
 import Testing
@@ -5,19 +6,23 @@ import Testing
 
 @MainActor
 struct HotKeyTests {
+    private var allActions: [HotKeyManager.Action] {
+        (0..<TimerShortcut.count).flatMap { [.restart(timerIndex: $0), .toggle(timerIndex: $0)] } + [.endEditing]
+    }
+
     @Test("Every shortcut gets its own id, and the id leads back to the same action and timer")
     func idsRoundTrip() {
         var seen: Set<UInt32> = []
-        for timerIndex in 0..<TimerShortcut.count {
-            for action in [HotKeyManager.Action.restart, .toggle] {
-                let id = HotKeyManager.hotKeyID(for: action, timerIndex: timerIndex)
-                #expect(seen.insert(id).inserted, "id \(id) is used twice")
-
-                let decoded = HotKeyManager.decode(hotKeyID: id)
-                #expect(decoded.action == action)
-                #expect(decoded.timerIndex == timerIndex)
-            }
+        for action in allActions {
+            let id = HotKeyManager.hotKeyID(for: action)
+            #expect(seen.insert(id).inserted, "id \(id) is used twice")
+            #expect(HotKeyManager.action(forHotKeyID: id) == action)
         }
+    }
+
+    @Test("Ids no shortcut uses lead to no action", arguments: [UInt32(0), 10, 100, 110, 199, 201, 9_999])
+    func unknownIDs(id: UInt32) {
+        #expect(HotKeyManager.action(forHotKeyID: id) == nil)
     }
 }
 
@@ -116,5 +121,98 @@ struct HotKeyRegistrationTests {
         let manager = HotKeyManager()
         _ = manager.register(restart: restart, toggle: toggle)
         #expect(takenByOtherApps(manager.register(restart: restart, toggle: toggle)).isEmpty)
+    }
+}
+
+/// Holds the real Esc key for a moment, as edit mode does.
+@MainActor
+@Suite(.serialized)
+struct EscapeHotKeyTests {
+    @Test("Holds Esc only while asked, and lets it go again")
+    func holdsAndReleases() {
+        let manager = HotKeyManager()
+        #expect(manager.setEscapeEndsEditing(true))
+        #expect(!HotKeyManager().setEscapeEndsEditing(true), "Esc is taken while edit mode holds it")
+
+        #expect(manager.setEscapeEndsEditing(false))
+        let other = HotKeyManager()
+        #expect(other.setEscapeEndsEditing(true), "Esc is free again for everyone")
+        other.setEscapeEndsEditing(false)
+    }
+
+    @Test("Asking twice holds Esc once, so one release frees it")
+    func idempotent() {
+        let manager = HotKeyManager()
+        #expect(manager.setEscapeEndsEditing(true))
+        #expect(manager.setEscapeEndsEditing(true))
+        manager.setEscapeEndsEditing(false)
+
+        let other = HotKeyManager()
+        #expect(other.setEscapeEndsEditing(true))
+        other.setEscapeEndsEditing(false)
+    }
+
+    @Test("Releases Esc when it goes away")
+    func releasesOnDeinit() {
+        var holder: HotKeyManager? = HotKeyManager()
+        holder?.setEscapeEndsEditing(true)
+        holder = nil
+
+        let other = HotKeyManager()
+        #expect(other.setEscapeEndsEditing(true))
+        other.setEscapeEndsEditing(false)
+    }
+
+    @Test("Holding Esc leaves the timer shortcuts alone, and the other way round")
+    func independentOfTimerShortcuts() {
+        let manager = HotKeyManager()
+        manager.setEscapeEndsEditing(true)
+        _ = manager.register(restart: .controlOptionCommand, toggle: .optionShiftCommand)
+        #expect(!HotKeyManager().setEscapeEndsEditing(true), "re-registering timer shortcuts keeps Esc")
+        manager.setEscapeEndsEditing(false)
+    }
+
+    @Test("Edit mode holds Esc only while another app is in front, and lets it go when editing ends")
+    func followsEditMode() {
+        let folder = TemporaryFolder()
+        let store = TimerStore(storage: TimerStorage(folder: folder.url), saveDelay: .seconds(60))
+        let hotKeys = HotKeyManager()
+        let escape = EscapeEndsEditing(store: store, hotKeys: hotKeys)
+        escape.start()
+        #expect(escapeIsFree(), "not editing yet")
+
+        store.editMode = true
+        escape.update()
+        #expect(escapeIsFree() == NSApp.isActive, "held unless Ringtime itself is in front")
+
+        store.editMode = false
+        escape.update()
+        #expect(escapeIsFree())
+    }
+
+    @Test("While a Ringtime menu is open, Esc is left to close it")
+    func letsMenusCloseFirst() {
+        let folder = TemporaryFolder()
+        let store = TimerStore(storage: TimerStorage(folder: folder.url), saveDelay: .seconds(60))
+        let escape = EscapeEndsEditing(store: store, hotKeys: HotKeyManager())
+        escape.start()
+        store.editMode = true
+        escape.update()
+        let heldWhileEditing = !escapeIsFree()
+
+        NotificationCenter.default.post(name: NSMenu.didBeginTrackingNotification, object: NSMenu())
+        #expect(escapeIsFree())
+
+        NotificationCenter.default.post(name: NSMenu.didEndTrackingNotification, object: NSMenu())
+        #expect(!escapeIsFree() == heldWhileEditing, "held again once the menu closes")
+
+        store.editMode = false
+        escape.update()
+    }
+
+    private func escapeIsFree() -> Bool {
+        let probe = HotKeyManager()
+        defer { probe.setEscapeEndsEditing(false) }
+        return probe.setEscapeEndsEditing(true)
     }
 }

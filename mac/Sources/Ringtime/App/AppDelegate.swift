@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlays: OverlayManager?
     private let notifications = NotificationManager()
     private let hotKeys = HotKeyManager()
+    private var escapeEndsEditing: EscapeEndsEditing?
     private var appNapPrevention: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -34,7 +35,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func connectStore() {
         let overlays = OverlayManager(store: store)
         self.overlays = overlays
-        store.onChange = { [weak overlays] in overlays?.sync() }
+        let escapeEndsEditing = EscapeEndsEditing(store: store, hotKeys: hotKeys)
+        self.escapeEndsEditing = escapeEndsEditing
+        store.onChange = { [weak overlays, weak escapeEndsEditing] in
+            overlays?.sync()
+            escapeEndsEditing?.update()
+        }
         store.onTimeUp = { [weak self] timer in
             SoundPlayer.play(timer.sound)
             self?.notifications.notifyTimeUp(timer)
@@ -43,13 +49,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.notifications.dismissNotification(of: timerID)
         }
         overlays.sync()
+        escapeEndsEditing.start()
     }
 
     private func registerHotKeys() {
-        hotKeys.start { [weak self] action, timerIndex in
+        hotKeys.start { [weak self] action in
             switch action {
-            case .restart: self?.store.restart(index: timerIndex)
-            case .toggle: self?.store.toggle(index: timerIndex)
+            case .restart(let timerIndex): self?.store.restart(index: timerIndex)
+            case .toggle(let timerIndex): self?.store.toggle(index: timerIndex)
+            case .endEditing: self?.store.editMode = false
             }
         }
         ShortcutSettings.shared.onChange = { [weak self] in self?.applyShortcuts() }

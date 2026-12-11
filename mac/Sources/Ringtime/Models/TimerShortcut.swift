@@ -1,6 +1,6 @@
 /// The global shortcuts of the first timers in the list, labeled as macOS shows them.
 enum TimerShortcut {
-    static let count = 9
+    nonisolated static let count = 9
 
     static func exists(forIndex index: Int) -> Bool { index < count }
 
