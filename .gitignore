@@ -1,0 +1,19 @@
+# Files every system or editor leaves behind. Each app folder (mac/, windows/, linux/) has its own
+# .gitignore for its build output.
+
+# macOS
+.DS_Store
+._*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Linux
+*~
+.directory
+
+# Editors
+.vscode/
+.idea/
+*.swp
