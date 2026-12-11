@@ -1,0 +1,71 @@
+{
+  "language": { "code": "pt-BR", "name": "Português (Brasil)" },
+  "strings": {
+    "mainTitle": "Temporizadores",
+    "editOverlays": "Editar overlays",
+    "addTimerHelp": "Adicionar temporizador",
+    "editModeHint": "Arraste os overlays pela tela. O canto inferior direito muda o tamanho.",
+    "emptyState": "Nenhum temporizador ainda",
+    "addTimerButton": "Adicionar temporizador",
+    "openAtLogin": "Abrir ao iniciar o Mac",
+    "shortcutsFooter": "{restart}1–9 reinicia · {toggle}1–9 liga/desliga",
+
+    "start": "Iniciar",
+    "restart": "Reiniciar",
+    "stop": "Parar",
+    "edit": "Editar…",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "remove": "Remover",
+
+    "itemDurationSubtitle": "item {duration}",
+    "zeroEarlySubtitle": "zera {seconds}s antes",
+
+    "newTimerName": "Novo temporizador",
+    "nameLabel": "Nome",
+    "namePlaceholder": "ex.: Anel, Colar",
+    "iconLabel": "Ícone",
+    "itemDurationLabel": "Duração do item",
+    "minutesUnit": "min",
+    "secondsUnit": "s",
+    "zeroBeforeEndLabel": "Zerar antes do fim",
+    "secondsValue": "{seconds} s",
+    "overlayCountsLabel": "O overlay conta",
+    "soundLabel": "Som",
+    "previewSoundHelp": "Ouvir",
+    "opacityLabel": "Opacidade",
+    "cancel": "Cancelar",
+    "add": "Adicionar",
+    "save": "Salvar",
+
+    "openApp": "Abrir Ringtime",
+    "noTimers": "Nenhum temporizador",
+    "addTimerMenu": "Adicionar temporizador…",
+    "settingsMenu": "Ajustes…",
+    "aboutMenu": "Sobre o Ringtime",
+    "quit": "Sair",
+    "stateTimeUp": "zerado",
+    "stateStopped": "parado",
+
+    "overlayRestart": "reiniciar",
+    "overlayToggle": "liga/desliga",
+    "overlayNoShortcut": "sem atalho",
+
+    "notificationBody": "Tempo esgotado: hora de trocar o item.",
+    "notificationsOffMessage": "As notificações do Ringtime estão desligadas. O som e a borda piscando continuam funcionando.",
+    "notificationsOffButton": "Ativar…",
+
+    "aboutMadeBy": "Feito por",
+
+    "settingsLanguageLabel": "Idioma",
+    "settingsLanguageNote": "O Ringtime reinicia para trocar o idioma. Seus temporizadores continuam rodando.",
+    "settingsRestartShortcutLabel": "Reiniciar",
+    "settingsToggleShortcutLabel": "Liga/desliga",
+    "settingsShortcutsNote": "Use estas teclas junto com o número do temporizador na lista (1–9).",
+    "shortcutTakenByMacOS": "{keys} é usado pelo macOS",
+    "shortcutTakenByOtherApp": "{keys} é usado por outro app",
+    "openKeyboardSettings": "Abrir Atalhos de Teclado…",
+    "shortcutsBlockedMessage": "Alguns atalhos não vão funcionar: {keys}.",
+    "shortcutsBlockedButton": "Alterar…"
+  }
+}

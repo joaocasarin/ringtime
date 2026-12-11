@@ -1,0 +1,6 @@
+# Inputs of the "Check localization" build phase. Xcode only lets the script read files listed here.
+# When you add a language, add its JSON file below.
+$(SRCROOT)/scripts/check-l10n.py
+$(SRCROOT)/Sources/Ringtime/Localization/L10n.swift
+$(SRCROOT)/Resources/Localization/en-US.json
+$(SRCROOT)/Resources/Localization/pt-BR.json

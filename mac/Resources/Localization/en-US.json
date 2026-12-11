@@ -1,0 +1,71 @@
+{
+  "language": { "code": "en-US", "name": "English (US)" },
+  "strings": {
+    "mainTitle": "Timers",
+    "editOverlays": "Edit overlays",
+    "addTimerHelp": "Add timer",
+    "editModeHint": "Drag the overlays around the screen. The bottom-right corner resizes them.",
+    "emptyState": "No timers yet",
+    "addTimerButton": "Add timer",
+    "openAtLogin": "Open at login",
+    "shortcutsFooter": "{restart}1–9 restart · {toggle}1–9 on/off",
+
+    "start": "Start",
+    "restart": "Restart",
+    "stop": "Stop",
+    "edit": "Edit…",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+
+    "itemDurationSubtitle": "item {duration}",
+    "zeroEarlySubtitle": "zero {seconds}s early",
+
+    "newTimerName": "New timer",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Ring, Amulet",
+    "iconLabel": "Icon",
+    "itemDurationLabel": "Item duration",
+    "minutesUnit": "min",
+    "secondsUnit": "s",
+    "zeroBeforeEndLabel": "Hit zero before it ends",
+    "secondsValue": "{seconds} s",
+    "overlayCountsLabel": "Overlay counts down",
+    "soundLabel": "Sound",
+    "previewSoundHelp": "Preview",
+    "opacityLabel": "Opacity",
+    "cancel": "Cancel",
+    "add": "Add",
+    "save": "Save",
+
+    "openApp": "Open Ringtime",
+    "noTimers": "No timers",
+    "addTimerMenu": "Add timer…",
+    "settingsMenu": "Settings…",
+    "aboutMenu": "About Ringtime",
+    "quit": "Quit",
+    "stateTimeUp": "time's up",
+    "stateStopped": "stopped",
+
+    "overlayRestart": "restart",
+    "overlayToggle": "on/off",
+    "overlayNoShortcut": "no shortcut",
+
+    "notificationBody": "Time's up: swap the item.",
+    "notificationsOffMessage": "Notifications are off for Ringtime. The sound and the blinking border still work.",
+    "notificationsOffButton": "Turn On…",
+
+    "aboutMadeBy": "Made by",
+
+    "settingsLanguageLabel": "Language",
+    "settingsLanguageNote": "Ringtime restarts to switch the language. Your timers keep running.",
+    "settingsRestartShortcutLabel": "Restart",
+    "settingsToggleShortcutLabel": "On/off",
+    "settingsShortcutsNote": "Press these keys with the timer's number in the list (1–9).",
+    "shortcutTakenByMacOS": "{keys} is used by macOS",
+    "shortcutTakenByOtherApp": "{keys} is used by another app",
+    "openKeyboardSettings": "Open Keyboard Shortcuts…",
+    "shortcutsBlockedMessage": "Some shortcuts won't work: {keys}.",
+    "shortcutsBlockedButton": "Change…"
+  }
+}

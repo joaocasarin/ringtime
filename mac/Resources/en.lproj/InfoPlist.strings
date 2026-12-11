@@ -1,0 +1,1 @@
+/* Tells macOS the app supports English; it then draws its own menus (Hide, Quit…) in English. */
