@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ringtime.Core/Ringtime.Core.csproj" />
+    <Project Path="src/Ringtime.Windows/Ringtime.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ringtime.Core.Tests/Ringtime.Core.Tests.csproj" />
+  </Folder>
+</Solution>
