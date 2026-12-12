@@ -8,11 +8,11 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 
 | Part | State |
 |---|---|
-| macOS app (`mac/`) | **Done**: everything in this file, except where marked otherwise. Tested; see "Running the tests" in `README.md`. |
+| macOS app (`mac/`) | **Done**: everything in this file, except where marked otherwise. Tested on every push to `main` and every pull request that changes `mac/`; see "Tests" in `README.md`. |
 | Windows app | **Not started.** Icons are ready in `assets/icons/windows/`. |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
-| Distribution | **Set up for the Mac, not used yet.** Through GitHub releases: a .dmg with a universal app (Apple silicon and Intel), not notarized. |
+| Distribution | **Mac: in use.** Through GitHub releases: a .dmg with a universal app (Apple silicon and Intel), not notarized. Published from GitHub Actions; see "Publishing a release" in `README.md`. |
 
 Open decisions:
 
@@ -66,6 +66,7 @@ Editor values: minutes 0–99 999, seconds 0–59; opacity 15–100 % (default 8
 - Click-through (clicks reach the game), except in **edit mode**.
 - New overlays (170 × 56) stack down the top-left corner of the main screen; after eight they start again from the top.
 - In edit mode: drag to move; bottom-right corner resizes; opacity is set per timer.
+  The pointer is a hand over the overlay (closed while dragging) and a diagonal resize arrow over that corner.
   A strip above each overlay shows its shortcuts (e.g. `⇧⌘1 restart`, `⌃⌘1 on/off`), in a shorter form when the overlay is narrow.
   The strip is not part of the saved frame.
 - **Size limits**, so the time stays readable and the overlay doesn't cover the game:
