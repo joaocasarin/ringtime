@@ -1,0 +1,57 @@
+{
+  "note": "Reading and writing timers.json. 'contents' is the file's text; 'timers' is what the app must read, with unset fields left out.",
+  "read": [
+    {
+      "name": "complete",
+      "contents": "[{\"id\":\"5E0F6A3C-1B2D-4E5F-8A9B-0C1D2E3F4A5B\",\"name\":\"Ring\",\"symbol\":\"heart.fill\",\"duration\":600,\"warnBefore\":10,\"sound\":\"Hero\",\"opacity\":0.5,\"frame\":{\"x\":40,\"y\":900,\"width\":170,\"height\":56},\"fireDate\":\"2026-12-08T20:15:00Z\"}]",
+      "timers": [
+        { "id": "5E0F6A3C-1B2D-4E5F-8A9B-0C1D2E3F4A5B", "name": "Ring", "symbol": "heart.fill", "duration": 600, "warnBefore": 10, "sound": "Hero", "opacity": 0.5, "frame": { "x": 40, "y": 900, "width": 170, "height": 56 }, "fireDate": "2026-12-08T20:15:00Z" }
+      ]
+    },
+    {
+      "name": "missingFields",
+      "note": "Fields missing from an older file get their default value.",
+      "contents": "[{\"id\":\"8F187388-2647-46F8-9DFF-591C1CCFBBA6\",\"name\":\"Ring\",\"duration\":60}]",
+      "timers": [
+        { "id": "8F187388-2647-46F8-9DFF-591C1CCFBBA6", "name": "Ring", "symbol": "circle.circle", "duration": 60, "warnBefore": 0, "sound": "Glass", "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "lowercaseId",
+      "contents": "[{\"id\":\"8f187388-2647-46f8-9dff-591c1ccfbba6\",\"name\":\"Ring\"}]",
+      "timers": [
+        { "id": "8F187388-2647-46F8-9DFF-591C1CCFBBA6", "name": "Ring", "symbol": "circle.circle", "duration": 600, "warnBefore": 0, "sound": "Glass", "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "noTimers",
+      "contents": "[]",
+      "timers": []
+    },
+    {
+      "name": "brokenJson",
+      "note": "A file that can't be read is kept as timers-unreadable-<date>.json and the app starts with no timers.",
+      "contents": "[{oops",
+      "unreadable": true
+    },
+    {
+      "name": "wrongType",
+      "contents": "[{\"duration\":\"ten minutes\"}]",
+      "unreadable": true
+    },
+    {
+      "name": "notAList",
+      "contents": "{\"timers\":[]}",
+      "unreadable": true
+    }
+  ],
+  "write": [
+    {
+      "note": "fireDate is written in whole seconds (dropping the fraction) and the id in upper case.",
+      "id": "5e0f6a3c-1b2d-4e5f-8a9b-0c1d2e3f4a5b",
+      "fireDateUnixSeconds": 1796760900.7,
+      "writtenId": "5E0F6A3C-1B2D-4E5F-8A9B-0C1D2E3F4A5B",
+      "writtenFireDate": "2026-12-08T20:15:00Z"
+    }
+  ]
+}

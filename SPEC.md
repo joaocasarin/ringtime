@@ -9,15 +9,18 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 | Part | State |
 |---|---|
 | macOS app (`mac/`) | **Done**: everything in this file, except where marked otherwise. Tested on every push to `main` and every pull request that changes `mac/`; see "Tests" in `README.md`. |
-| Windows app | **Not started.** Icons are ready in `assets/icons/windows/`. |
+| Windows app (`windows/`) | **In progress.** Windows 11, x64 and Arm64. The decisions it needs are in this file, marked Windows. |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
 | Distribution | **Mac: in use.** Through GitHub releases: a .dmg with a universal app (Apple silicon and Intel), not notarized. Published from GitHub Actions; see "Publishing a release" in `README.md`. |
 
+Every app runs the cases in `shared/test-cases/` (time text, countdown, overlay sizes and placement, the timers file,
+sequences of timer actions), so they behave the same.
+
 Open decisions:
 
-- The Windows and Linux shortcuts (marked TBD below).
-- How Windows and Linux map the SF Symbol names in `symbol` to their own icons.
+- The Linux shortcuts (marked TBD below).
+- How Linux maps the SF Symbol names in `symbol` and the macOS sound names in `sound` to its own icons and sounds.
 
 Decided on purpose. These are not bugs or missing features:
 
@@ -28,6 +31,8 @@ Decided on purpose. These are not bugs or missing features:
 - Only the first nine timers have shortcuts.
 - Overlay sizes are limited (see Overlay), even if a larger or smaller size was saved before.
 - Changing the language restarts the app.
+- Windows: overlays don't show over a game in exclusive full screen. The game must run in a window or a borderless window.
+- Windows: opening Ringtime while it is already running only brings the running one's window forward.
 - The parts of the Mac app that only hand work to macOS (app startup, relaunch, playing sounds, posting notifications,
   opening windows, receiving a real key press) have no automated tests; they are checked by hand.
 
@@ -66,12 +71,16 @@ Editor values: minutes 0–99 999, seconds 0–59; opacity 15–100 % (default 8
 - Click-through (clicks reach the game), except in **edit mode**.
 - New overlays (170 × 56) stack down the top-left corner of the main screen; after eight they start again from the top.
 - In edit mode: drag to move; bottom-right corner resizes; opacity is set per timer.
-  The pointer is a hand over the overlay (closed while dragging) and a diagonal resize arrow over that corner.
-  A strip above each overlay shows its shortcuts (e.g. `⇧⌘1 restart`, `⌃⌘1 on/off`), in a shorter form when the overlay is narrow.
+  Over the overlay the pointer is a hand (closed while dragging) on macOS and the move pointer on Windows;
+  over that corner it is a diagonal resize arrow.
+  A strip above each overlay shows its shortcuts (e.g. `⇧⌘1 restart`, `⌃⌘1 on/off`; `Ctrl+Shift+1 restart` on Windows),
+  in a shorter form when the overlay is narrow.
   The strip is not part of the saved frame.
 - **Size limits**, so the time stays readable and the overlay doesn't cover the game:
   height 28–120 (the text is half the height), width 2.5–5 × the height (room for the icon and `59:59`).
   Resizing stops at the limits, keeping the top-left corner in place. A frame saved outside them is shown within them, from the same corner.
+- Windows: an overlay whose saved frame isn't on any screen (for example, a monitor was unplugged) shows at the default spot
+  for its place in the list. Its saved frame is kept until it is moved.
 - **Esc** ends edit mode, keeping every move and resize (each one is saved when the mouse is released).
   With another app in front, Esc is a global shortcut held only while editing, so it works everywhere else again afterwards.
   A Ringtime menu, the timer editor or any other sheet that is open gets Esc first.
@@ -81,6 +90,8 @@ Editor values: minutes 0–99 999, seconds 0–59; opacity 15–100 % (default 8
 
 - One notification per timer (identifier = `id`), with **Restart** and **Stop** buttons that act only on that timer.
 - If notifications are turned off for Ringtime, the main window shows a warning with a button to the system settings.
+- Windows: the buttons work while Ringtime runs (it keeps running in the tray). Quitting removes its notifications,
+  so no button is left that can't act.
 
 ## Global shortcuts
 
@@ -90,7 +101,11 @@ N is the timer's position in the list (1–9). The user picks the modifier keys 
 | System | Restart / start timer N | On/off: stop timer N (hides it), or restart it from full time if stopped |
 |---|---|---|
 | macOS | ⇧⌘N (default) | ⌃⌘N (default) |
-| Windows / Linux | Ctrl+Shift+N (TBD) | Ctrl+Alt+N (TBD) |
+| Windows | Ctrl+Shift+N (default) | Ctrl+Shift+Alt+N (default) |
+| Linux | Ctrl+Shift+N (TBD) | Ctrl+Shift+Alt+N (TBD) |
+
+On Windows the choices are two or three of Ctrl, Alt and Shift: Windows itself uses Win + a number.
+The defaults avoid Ctrl+Alt, which is AltGr on many keyboards (on a Brazilian ABNT2 keyboard, AltGr+1 types ¹).
 
 A shortcut the OS or another app already takes can't reach Ringtime. For timers that exist, the main window
 shows a warning listing those shortcuts, with a button to Settings, where each one is explained.
@@ -120,7 +135,7 @@ Plus **Esc** while in edit mode (see Overlay).
 
 - English (US) and Brazilian Portuguese. Picked in Settings (app menu → Settings…, or the tray menu); default follows the system language
   (Portuguese if the first preferred language is any Portuguese, otherwise English).
-- One JSON file per language, shared by all platforms: `mac/Resources/Localization/<code>.json`
+- One JSON file per language, shared by all platforms: `shared/localization/<code>.json`
   (`{ "language": { "code", "name" }, "strings": { "<key>": "<text>" } }`).
 - Keys are English camelCase names (e.g. `mainTitle` → "Timers" / "Temporizadores"); `{name}` marks a placeholder.
   Every language has every key, with the same placeholders as English (the build and the tests check this).
@@ -148,9 +163,15 @@ Windows: `%APPDATA%\Ringtime\timers.json` · Linux: `~/.config/Ringtime/timers.j
 ]
 ```
 
-`symbol` is an SF Symbol name on the Mac; Windows and Linux map it to an equivalent icon.
-`frame` is in the system's screen coordinates (on the Mac the origin is the bottom-left corner), in whole points.
-`fireDate` is stored in whole seconds.
+`id` is written in upper case. `fireDate` is stored in whole seconds (the fraction is dropped).
+`symbol` is an SF Symbol name and `sound` a macOS sound name on every system: Windows shows the matching
+Segoe Fluent Icons glyph and plays a matching sound from `C:\Windows\Media`, so the file stays the same everywhere.
+`frame` is in the system's screen coordinates, in whole numbers:
+
+- macOS: points, origin at the bottom-left corner of the main screen.
+- Windows: `x` and `y` are the top-left corner in physical pixels, origin at the top-left corner of the main screen;
+  `width` and `height` are in device-independent pixels (1/96 inch at 100 % scale), so an overlay keeps its size on screens
+  with different scales.
 
 - Changes are written shortly after they happen (one write for a burst of changes), and right away when the app quits.
 - Fields missing from an older file get their default value. A timer without `frame` gets the default spot for its place in the list.

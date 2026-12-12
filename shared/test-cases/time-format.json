@@ -1,0 +1,14 @@
+[
+  { "seconds": 0, "text": "0:00" },
+  { "seconds": 5, "text": "0:05" },
+  { "seconds": 59, "text": "0:59" },
+  { "seconds": 60, "text": "1:00" },
+  { "seconds": 590, "text": "9:50" },
+  { "seconds": 3599, "text": "59:59" },
+  { "seconds": 3600, "text": "1:00:00", "note": "Hours appear from one hour up." },
+  { "seconds": 3723, "text": "1:02:03" },
+  { "seconds": 6000000, "text": "1666:40:00", "note": "Hours are never wrapped into days." },
+  { "seconds": 0.2, "text": "0:01", "note": "Partial seconds round up, so 0:00 only shows once the timer really hit zero." },
+  { "seconds": 59.1, "text": "1:00" },
+  { "seconds": 589.999, "text": "9:50" }
+]

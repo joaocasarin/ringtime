@@ -1,0 +1,107 @@
+{
+  "note": "Sequences of actions on the timer list. 'at' is seconds since the scenario started; after each step's action the clock ticks at that moment, then 'expect' is checked. 'alerts' counts time's-up alerts and 'dismissed' counts removed notifications, both since the start. States: stopped, running, timesUp.",
+  "scenarios": [
+    {
+      "name": "alertsOncePerRun",
+      "note": "The alert happens once per run, and a restart arms it again.",
+      "timers": [{ "duration": 60, "warnBefore": 10 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0, "expect": { "timer": 0, "state": "running", "remaining": 50, "dismissed": 1 } },
+        { "at": 49, "expect": { "timer": 0, "state": "running", "remaining": 1, "alerts": 0 } },
+        { "at": 50, "expect": { "timer": 0, "state": "timesUp", "remaining": 0, "alerts": 1 } },
+        { "at": 55, "expect": { "alerts": 1 } },
+        { "at": 56, "do": "restart", "timer": 0, "expect": { "timer": 0, "state": "running", "remaining": 50, "dismissed": 2 } },
+        { "at": 106, "expect": { "timer": 0, "state": "timesUp", "alerts": 2 } }
+      ]
+    },
+    {
+      "name": "stop",
+      "note": "Stopping hides the countdown, removes the notification and never alerts.",
+      "timers": [{ "duration": 600, "warnBefore": 10 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 10, "do": "stop", "timer": 0, "expect": { "timer": 0, "state": "stopped", "remaining": 590, "dismissed": 2 } },
+        { "at": 700, "expect": { "timer": 0, "state": "stopped", "alerts": 0 } }
+      ]
+    },
+    {
+      "name": "toggle",
+      "note": "On/off stops a running timer, or restarts a stopped one from the full time.",
+      "timers": [{ "duration": 600, "warnBefore": 10 }],
+      "steps": [
+        { "at": 0, "do": "toggle", "timer": 0, "expect": { "timer": 0, "state": "running", "remaining": 590 } },
+        { "at": 100, "do": "toggle", "timer": 0, "expect": { "timer": 0, "state": "stopped" } },
+        { "at": 200, "do": "toggle", "timer": 0, "expect": { "timer": 0, "state": "running", "remaining": 590 } }
+      ]
+    },
+    {
+      "name": "toggleAfterTimesUp",
+      "note": "On/off on a timer that hit zero stops it, because it is still running.",
+      "timers": [{ "duration": 60, "warnBefore": 0 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 60, "expect": { "timer": 0, "state": "timesUp", "alerts": 1 } },
+        { "at": 70, "do": "toggle", "timer": 0, "expect": { "timer": 0, "state": "stopped", "dismissed": 2 } }
+      ]
+    },
+    {
+      "name": "editKeepsCountdown",
+      "note": "Editing keeps a running countdown; the new duration applies from the next restart.",
+      "timers": [{ "duration": 600, "warnBefore": 10 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 100, "do": "edit", "timer": 0, "duration": 1200, "expect": { "timer": 0, "state": "running", "remaining": 490 } },
+        { "at": 590, "expect": { "timer": 0, "state": "timesUp", "alerts": 1 } },
+        { "at": 600, "do": "restart", "timer": 0, "expect": { "timer": 0, "remaining": 1190 } }
+      ]
+    },
+    {
+      "name": "editRemovedTimer",
+      "note": "Saving an edit of a timer removed in the meantime doesn't bring it back.",
+      "timers": [{ "duration": 600, "warnBefore": 0 }, { "duration": 300, "warnBefore": 0 }],
+      "steps": [
+        { "at": 0, "do": "editRemoved", "timer": 0, "expect": { "count": 1, "timer": 0, "remaining": 300 } }
+      ]
+    },
+    {
+      "name": "removeDismissesAlert",
+      "note": "Removing a timer also removes its notification.",
+      "timers": [{ "duration": 60, "warnBefore": 0 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 60, "expect": { "alerts": 1, "dismissed": 1 } },
+        { "at": 61, "do": "remove", "timer": 0, "expect": { "count": 0, "dismissed": 2 } }
+      ]
+    },
+    {
+      "name": "countdownFloor",
+      "note": "A warning longer than the item still counts down one second.",
+      "timers": [{ "duration": 30, "warnBefore": 300 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0, "expect": { "timer": 0, "state": "running", "remaining": 1 } },
+        { "at": 1, "expect": { "timer": 0, "state": "timesUp", "alerts": 1 } }
+      ]
+    },
+    {
+      "name": "timesUpExactly",
+      "note": "Time's up exactly at zero, not a moment before.",
+      "timers": [{ "duration": 60, "warnBefore": 0 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 59.999, "expect": { "timer": 0, "state": "running", "alerts": 0 } },
+        { "at": 60, "expect": { "timer": 0, "state": "timesUp", "alerts": 1 } }
+      ]
+    },
+    {
+      "name": "independentTimers",
+      "note": "Each timer alerts on its own.",
+      "timers": [{ "duration": 60, "warnBefore": 0 }, { "duration": 120, "warnBefore": 0 }],
+      "steps": [
+        { "at": 0, "do": "restart", "timer": 0 },
+        { "at": 0, "do": "restart", "timer": 1 },
+        { "at": 60, "expect": { "timer": 1, "state": "running", "remaining": 60, "alerts": 1 } },
+        { "at": 120, "expect": { "timer": 1, "state": "timesUp", "alerts": 2 } }
+      ]
+    }
+  ]
+}

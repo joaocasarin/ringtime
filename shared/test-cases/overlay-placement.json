@@ -1,0 +1,11 @@
+{
+  "note": "Where a new overlay appears in the screen's usable area: eight per column, then from the top again. Top-left origin, y growing down, scale 1.",
+  "cases": [
+    { "area": { "left": 0, "top": 0, "width": 1440, "height": 900 }, "slot": 0, "frame": { "left": 40, "top": 60, "width": 170, "height": 56 } },
+    { "area": { "left": 0, "top": 0, "width": 1440, "height": 900 }, "slot": 1, "frame": { "left": 40, "top": 146, "width": 170, "height": 56 } },
+    { "area": { "left": 0, "top": 0, "width": 1440, "height": 900 }, "slot": 7, "frame": { "left": 40, "top": 662, "width": 170, "height": 56 } },
+    { "area": { "left": 0, "top": 0, "width": 1440, "height": 900 }, "slot": 8, "frame": { "left": 40, "top": 60, "width": 170, "height": 56 } },
+    { "area": { "left": 0, "top": 0, "width": 1440, "height": 900 }, "slot": 15, "frame": { "left": 40, "top": 662, "width": 170, "height": 56 } },
+    { "area": { "left": 1440, "top": -200, "width": 1920, "height": 1080 }, "slot": 2, "frame": { "left": 1480, "top": 32, "width": 170, "height": 56 }, "note": "A second display, above the main one." }
+  ]
+}

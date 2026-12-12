@@ -3,9 +3,9 @@ name: Mac tests
 on:
   push:
     branches: [main]
-    paths: ["mac/**", ".github/workflows/mac-tests.yml"]
+    paths: ["mac/**", "shared/**", ".github/workflows/mac-tests.yml"]
   pull_request:
-    paths: ["mac/**", ".github/workflows/mac-tests.yml"]
+    paths: ["mac/**", "shared/**", ".github/workflows/mac-tests.yml"]
   workflow_dispatch:
   # The release workflow runs these same tests before building.
   workflow_call:

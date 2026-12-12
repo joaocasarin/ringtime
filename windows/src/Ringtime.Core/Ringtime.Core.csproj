@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Ringtime</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The language files are shared by every app, so they are embedded from shared/ instead of copied. -->
+    <EmbeddedResource Include="..\..\..\shared\localization\*.json" LogicalName="localization/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

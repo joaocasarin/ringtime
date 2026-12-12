@@ -1,0 +1,83 @@
+name: Windows tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", "shared/**", ".github/workflows/windows-tests.yml"]
+  pull_request:
+    paths: ["windows/**", "shared/**", ".github/workflows/windows-tests.yml"]
+  workflow_dispatch:
+  # The release workflow runs these same tests before building.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same branch makes the older run pointless.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      # A failure on one architecture should not hide the other's results.
+      fail-fast: false
+      matrix:
+        # The app ships for x64 and Arm64; both runners are free for public repositories.
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    # Same guard as the Mac job against a test host that never exits.
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pins the SDK instead of whatever the image has.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+
+      - name: Show the .NET version
+        run: dotnet --info
+
+      - name: Run the tests
+        run: >-
+          dotnet test --solution Ringtime.slnx --configuration Release --report-xunit-trx --coverage
+          --coverage-output-format cobertura --results-directory TestResults
+
+      - name: Summarize
+        if: ${{ !cancelled() && hashFiles('windows/TestResults/*.trx') != '' }}
+        shell: pwsh
+        # Windows Python writes redirected output in the legacy code page, which fails on non-ASCII test names.
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/test-summary.py TestResults >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Keep the test results
+        if: ${{ failure() && hashFiles('windows/TestResults/*.trx') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: windows/TestResults
+          retention-days: 7
+
+  core-on-linux:
+    # Proves the shared logic runs off Windows, which is what lets it be developed and tested on a Mac.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        # windows/global.json, which picks the SDK and the test runner, only applies inside windows/.
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+
+      - name: Run the Core tests
+        run: dotnet test --project tests/Ringtime.Core.Tests --configuration Release
