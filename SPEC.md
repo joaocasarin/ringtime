@@ -12,7 +12,7 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 | Windows app | **Not started.** Icons are ready in `assets/icons/windows/`. |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
-| Distribution | **Not set up.** Through GitHub releases. |
+| Distribution | **Set up for the Mac, not used yet.** Through GitHub releases: a universal app (Apple silicon and Intel), not notarized. |
 
 Open decisions:
 
