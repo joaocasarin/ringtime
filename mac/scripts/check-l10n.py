@@ -17,7 +17,7 @@ for line in enum_body.splitlines():
         keys.update(k.strip() for k in line[5:].split(",") if k.strip())
 
 ok = True
-for path in sorted((root / "Resources/Localization").glob("*.json")):
+for path in sorted((root.parent / "shared/localization").glob("*.json")):
     try:
         data = json.loads(path.read_text())
     except PermissionError:

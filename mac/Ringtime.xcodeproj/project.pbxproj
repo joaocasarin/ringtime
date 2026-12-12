@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000101 /* Localization in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000201 /* Localization */; };
+		A10000000000000000000101 /* localization in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000201 /* localization */; };
 		A10000000000000000000102 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000301 /* InfoPlist.strings */; };
 		A10000000000000000000103 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* AppIcon.icon */; };
 		A10000000000000000000104 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* Assets.xcassets */; };
@@ -26,7 +26,7 @@
 /* Begin PBXFileReference section */
 		4F07C98E30C882E7007D2D30 /* RingtimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RingtimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000200 /* Ringtime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ringtime.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000201 /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Localization; sourceTree = "<group>"; };
+		A10000000000000000000201 /* localization */ = {isa = PBXFileReference; lastKnownFileType = folder; name = localization; path = ../shared/localization; sourceTree = SOURCE_ROOT; };
 		A10000000000000000000202 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000000000000000000203 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A10000000000000000000204 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -85,7 +85,7 @@
 			children = (
 				A10000000000000000000208 /* AppIcon.icon */,
 				A10000000000000000000209 /* Assets.xcassets */,
-				A10000000000000000000201 /* Localization */,
+				A10000000000000000000201 /* localization */,
 				A10000000000000000000301 /* InfoPlist.strings */,
 				A10000000000000000000202 /* Info.plist */,
 			);
@@ -206,7 +206,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000101 /* Localization in Resources */,
+				A10000000000000000000101 /* localization in Resources */,
 				A10000000000000000000102 /* InfoPlist.strings in Resources */,
 				A10000000000000000000103 /* AppIcon.icon in Resources */,
 				A10000000000000000000104 /* Assets.xcassets in Resources */,

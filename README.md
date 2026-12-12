@@ -63,6 +63,7 @@ ringtime/
 ├── SPEC.md               behavior shared by every platform, and what is done or planned
 ├── .github/workflows/    Mac tests and Mac release (see Publishing a release)
 ├── assets/icons/         icon sources and ready-made icons for every platform (see its README)
+├── shared/localization/  one JSON file per language: all user-facing text, for every platform
 └── mac/
     ├── Sources/Ringtime/
     │   ├── App/          startup, windows, relaunch, Esc in edit mode
@@ -75,7 +76,6 @@ ringtime/
     │   └── Support/      formatting, sounds, logging
     ├── RingtimeTests/
     ├── Resources/
-    │   ├── Localization/ one JSON file per language: all user-facing text
     │   └── en.lproj, pt-BR.lproj  needed for macOS to draw its own menus (Hide, Quit…) in that language
     ├── scripts/
     │   ├── check-l10n.py       build step that fails if a language file misses a key
@@ -144,7 +144,7 @@ or a new language file isn't listed. See below.
 
 ## Adding a text or a language
 
-All user-facing text is in `mac/Resources/Localization/<language>.json`; code only uses keys, as in `tr(.mainTitle)`.
+All user-facing text is in `shared/localization/<language>.json`; code only uses keys, as in `tr(.mainTitle)`.
 
 **New text**
 1. Add a case to `enum L10n` (`Localization/L10n.swift`).

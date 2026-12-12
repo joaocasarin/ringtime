@@ -1,6 +1,6 @@
 import Foundation
 
-/// Languages Ringtime ships with. The raw value is the file name in `Resources/Localization/`.
+/// Languages Ringtime ships with. The raw value is the file name in `shared/localization/`.
 enum AppLanguage: String, CaseIterable, Identifiable {
     case enUS = "en-US"
     case ptBR = "pt-BR"

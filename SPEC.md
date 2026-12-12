@@ -120,7 +120,7 @@ Plus **Esc** while in edit mode (see Overlay).
 
 - English (US) and Brazilian Portuguese. Picked in Settings (app menu → Settings…, or the tray menu); default follows the system language
   (Portuguese if the first preferred language is any Portuguese, otherwise English).
-- One JSON file per language, shared by all platforms: `mac/Resources/Localization/<code>.json`
+- One JSON file per language, shared by all platforms: `shared/localization/<code>.json`
   (`{ "language": { "code", "name" }, "strings": { "<key>": "<text>" } }`).
 - Keys are English camelCase names (e.g. `mainTitle` → "Timers" / "Temporizadores"); `{name}` marks a placeholder.
   Every language has every key, with the same placeholders as English (the build and the tests check this).
