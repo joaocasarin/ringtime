@@ -33,7 +33,7 @@ private struct LaunchAtLoginToggle: View {
                         try SMAppService.mainApp.unregister()
                     }
                 } catch {
-                    // Reflects what macOS actually did.
+                    // macOS refused: show the setting as it really is.
                     isEnabled = SMAppService.mainApp.status == .enabled
                 }
             }

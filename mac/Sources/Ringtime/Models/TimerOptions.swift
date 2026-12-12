@@ -1,5 +1,3 @@
-// The icons and sounds offered in the timer editor.
-
 enum TimerIcon {
     static let choices = [
         "circle.circle", "circle.dashed", "seal.fill", "shield.fill",

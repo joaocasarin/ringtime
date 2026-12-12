@@ -18,7 +18,7 @@ struct TimerItem: Codable, Identifiable, Equatable {
     /// When the timer hits zero; `nil` while stopped.
     var fireDate: Date?
 
-    /// What the overlay counts down to zero.
+    /// At least 1 second, even when the warning is longer than the item.
     var countdown: TimeInterval { max(1, duration - warnBefore) }
 
     var isRunning: Bool { fireDate != nil }

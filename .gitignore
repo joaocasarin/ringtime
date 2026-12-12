@@ -1,5 +1,4 @@
-# Files every system or editor leaves behind. Each app folder (mac/, windows/, linux/) has its own
-# .gitignore for its build output.
+# Build output is ignored in each app folder's own .gitignore.
 
 # macOS
 .DS_Store

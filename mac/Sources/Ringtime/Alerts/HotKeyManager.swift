@@ -1,9 +1,7 @@
 import Carbon.HIToolbox
 import OSLog
 
-/// System-wide shortcuts that work even while the game is in front:
-/// one restarts timer N, the other turns it on or off (⇧⌘N and ⌃⌘N by default),
-/// and Esc ends edit mode while it's held.
+/// System-wide shortcuts, which work even while the game is in front.
 /// Uses the Carbon hot key API, which needs no Accessibility permission.
 @MainActor
 final class HotKeyManager {

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Checks that every language file has exactly the keys declared in `enum L10n`.
+"""Fails the build if a language file is missing a key from `enum L10n`, or has an unknown one.
 
-Run by build.sh; exits with an error listing missing or unknown keys.
-"""
+Run by the "Check localization" build phase."""
 import json
 import pathlib
 import re

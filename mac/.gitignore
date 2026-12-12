@@ -1,11 +1,9 @@
-# Xcode output and per-user state. System files are ignored in the root .gitignore.
-
-# Builds (build.sh writes here, including DerivedData)
+# Build output
 build/
 DerivedData/
 *.xcresult
 
-# Each person's Xcode window layout, breakpoints and open tabs
+# Each person's Xcode layout, breakpoints and open tabs
 xcuserdata/
 *.xcuserstate
 

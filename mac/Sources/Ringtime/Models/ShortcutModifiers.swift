@@ -1,6 +1,5 @@
 import Carbon.HIToolbox
 
-/// The modifier keys pressed together with a timer's number (1…9).
 /// Symbols follow the order macOS uses: ⌃ ⌥ ⇧ ⌘.
 enum ShortcutModifiers: String, CaseIterable, Identifiable {
     case shiftCommand, controlCommand, optionCommand

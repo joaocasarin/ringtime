@@ -1,6 +1,5 @@
 #!/bin/bash
-# Builds a Release "build/Ringtime.app" with Xcode, from the terminal.
-# In Xcode itself, just press ⌘R.
+# Builds a Release build/Ringtime.app for Apple Silicon only (an Archive in Xcode also covers Intel).
 set -euo pipefail
 cd "$(dirname "$0")"
 

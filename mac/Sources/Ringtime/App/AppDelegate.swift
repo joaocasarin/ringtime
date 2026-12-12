@@ -1,6 +1,5 @@
 import AppKit
 
-/// Wires the timer store to the overlays, alerts and global shortcuts.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = TimerStore()

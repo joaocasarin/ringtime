@@ -57,7 +57,6 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         return content
     }
 
-    /// The timer a notification is about, read back from its content.
     nonisolated static func timerID(from userInfo: [AnyHashable: Any]) -> UUID? {
         (userInfo[timerIDKey] as? String).flatMap(UUID.init(uuidString:))
     }

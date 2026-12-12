@@ -14,7 +14,6 @@ enum TimeFormat {
 }
 
 enum PercentFormat {
-    /// 0.8 → "80%"
     static func string(_ fraction: Double) -> String {
         "\(Int(fraction * 100))%"
     }

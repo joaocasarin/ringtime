@@ -26,7 +26,6 @@ enum SettingsWindow {
     }
 }
 
-/// Pages of System Settings that Ringtime points the user to.
 enum SystemSettings {
     static func openNotifications() {
         let bundleID = Bundle.main.bundleIdentifier ?? "dev.casarin.ringtime"
@@ -42,7 +41,6 @@ enum SystemSettings {
     }
 }
 
-/// The standard macOS About panel, crediting casarin.dev with a link.
 enum AboutPanel {
     private static let site = URL(string: "https://casarin.dev")!
 

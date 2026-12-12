@@ -1,1 +1,1 @@
-/* Tells macOS the app supports Brazilian Portuguese; it then draws its own menus (Ocultar, Sair…) in Portuguese. */
+/* Empty on purpose: this folder is what makes macOS draw its own menus (Ocultar, Sair…) in Portuguese. */
