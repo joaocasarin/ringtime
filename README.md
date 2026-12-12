@@ -16,8 +16,8 @@ Made by [casarin.dev](https://casarin.dev).
 
 ## Install
 
-1. Download `Ringtime-<version>.zip` from the [latest release](https://github.com/joaocasarin/ringtime/releases/latest) and open it.
-2. Drag **Ringtime** into your Applications folder, then open it.
+1. Download `Ringtime-<version>.dmg` from the [latest release](https://github.com/joaocasarin/ringtime/releases/latest) and open it.
+2. In the window that opens, drag **Ringtime** onto **Applications**. Then open Ringtime from your Applications folder.
 3. macOS blocks it the first time, because the app isn't notarized by Apple. Open
    **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Ringtime.
    This is needed once for each version you download.
@@ -80,7 +80,7 @@ ringtime/
     ├── scripts/
     │   ├── check-l10n.py       build step that fails if a language file misses a key
     │   └── test-summary.py     results and coverage shown on each GitHub Actions run
-    └── build.sh          universal Release build; with a version, also the release zip
+    └── build.sh          universal Release build; with a version, also the release .dmg
 ```
 
 Views call `TimerStore` directly; there are no other layers.
@@ -119,7 +119,7 @@ Stop it with ⌃C; the results printed above are valid.
 ## Publishing a release
 
 In GitHub, open **Actions › Mac release › Run workflow** and type the version (like `0.2.0`).
-It runs the tests, builds the app for Apple Silicon and Intel, and publishes a release with the zip,
+It runs the tests, builds the app for Apple Silicon and Intel, and publishes a release with the .dmg,
 its SHA-256 and the install steps. The version is stamped into the app only; the project keeps `0.1.0`.
 
 **Mac tests** runs by itself on every push to `main` and every pull request that touches `mac/`.
@@ -128,7 +128,7 @@ When tests fail, the run keeps the `.xcresult` for 7 days; open it in Xcode to s
 Both run on GitHub's `xcode-27` machines with Xcode 27.2. Only the Apple Silicon half of the app is ever tested there:
 no GitHub-hosted Intel machine has Xcode 27.
 
-`cd mac && ./build.sh 0.2.0` builds the same zip locally, in `mac/build/`. Without a version it only builds the app.
+`cd mac && ./build.sh 0.2.0` builds the same .dmg locally, in `mac/build/`. Without a version it only builds the app.
 
 The app isn't notarized (that needs a paid Apple Developer membership), so anyone who downloads it has to allow it once:
 open it, then System Settings › Privacy & Security › **Open Anyway**. The Hardened Runtime that notarization needs is already on.

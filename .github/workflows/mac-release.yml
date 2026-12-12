@@ -74,7 +74,7 @@ jobs:
       - name: Show the Xcode version
         run: xcodebuild -version
 
-      - name: Build the app and the zip
+      - name: Build the app and the disk image
         run: ./build.sh "$VERSION"
 
       - name: Write the release notes
@@ -82,8 +82,8 @@ jobs:
           cat > build/release-notes.md <<EOF
           ## Install
 
-          1. Download **Ringtime-$VERSION.zip** below and open it.
-          2. Drag **Ringtime** into your Applications folder, then open it.
+          1. Download **Ringtime-$VERSION.dmg** below and open it.
+          2. In the window that opens, drag **Ringtime** onto **Applications**. Then open Ringtime from your Applications folder.
           3. macOS blocks it the first time, because the app isn't notarized by Apple.
              Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Ringtime.
           4. When macOS asks whether Ringtime may send notifications, click **Allow**.
@@ -91,7 +91,7 @@ jobs:
           Requires macOS 14 or later, on Apple silicon or Intel.
           New to Ringtime? See [Getting started](https://github.com/$GITHUB_REPOSITORY#getting-started).
 
-          To check the download: \`shasum -a 256 -c Ringtime-$VERSION.zip.sha256\`
+          To check the download: \`shasum -a 256 -c Ringtime-$VERSION.dmg.sha256\`
           EOF
 
       - name: Publish the release
@@ -99,5 +99,5 @@ jobs:
           # --notes goes before the notes --generate-notes lists from the commits.
           flags=(--title "Ringtime $VERSION" --notes "$(cat build/release-notes.md)" --generate-notes --target "$GITHUB_SHA")
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
-          gh release create "v$VERSION" "build/Ringtime-$VERSION.zip" "build/Ringtime-$VERSION.zip.sha256" "${flags[@]}"
+          gh release create "v$VERSION" "build/Ringtime-$VERSION.dmg" "build/Ringtime-$VERSION.dmg.sha256" "${flags[@]}"
           echo "Published [Ringtime $VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)." >> "$GITHUB_STEP_SUMMARY"

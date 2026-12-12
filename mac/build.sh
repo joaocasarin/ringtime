@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds a Release build/Ringtime.app for Apple Silicon and Intel.
-# With a version (./build.sh 0.2.0) it is stamped into the app, and the app is zipped for a release.
+# With a version (./build.sh 0.2.0) it is stamped into the app, and the app is packed into a .dmg for a release.
 # The release workflow runs this same script; BUILD_NUMBER sets the build number.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -30,12 +30,29 @@ if [ -n "$version" ]; then
   shown=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
   [ "$shown" = "$version" ] || fail "the app says version '$shown', expected '$version'"
 
-  # Extended attributes are left out: stored as ._ files, they break the signature for most unzip tools.
-  zip="Ringtime-$version.zip"
-  rm -f "build/$zip" "build/$zip.sha256"
-  ditto -c -k --norsrc --noextattr --keepParent "$app" "build/$zip"
-  (cd build && shasum -a 256 "$zip" > "$zip.sha256")
-  echo "Done: $(pwd)/build/$zip"
+  # The disk image shows the app next to a shortcut to Applications, to drag one onto the other.
+  dmg="Ringtime-$version.dmg"
+  stage=$(mktemp -d)
+  mount=$(mktemp -d)
+  trap 'hdiutil detach -quiet "$mount" 2>/dev/null || true; rm -rf "$stage" "$mount"' EXIT
+  ditto "$app" "$stage/Ringtime.app"
+  ln -s /Applications "$stage/Applications"
+  rm -f "build/$dmg.sha256"
+  # hdiutil sometimes fails with "Resource busy" on CI machines; a retry is enough.
+  for attempt in 1 2 3; do
+    rm -f "build/$dmg"
+    hdiutil create -quiet -volname "Ringtime $version" -srcfolder "$stage" -fs HFS+ -format UDZO "build/$dmg" && break
+    [ "$attempt" -lt 3 ] || fail "hdiutil could not create the disk image"
+    sleep 5
+  done
+
+  hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "build/$dmg"
+  codesign --verify --deep --strict "$mount/Ringtime.app" || fail "the app inside the disk image has a broken signature"
+  [ "$(readlink "$mount/Applications")" = /Applications ] || fail "the disk image has no Applications shortcut"
+  hdiutil detach -quiet "$mount"
+
+  (cd build && shasum -a 256 "$dmg" > "$dmg.sha256")
+  echo "Done: $(pwd)/build/$dmg"
 else
   echo "Done: $(pwd)/$app"
 fi
