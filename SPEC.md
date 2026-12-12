@@ -12,8 +12,7 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 | Windows app | **Not started.** Icons are ready in `assets/icons/windows/`. |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
-| Distribution | **Not set up.** GitHub releases are planned; the Mac build is signed ad hoc only (no Developer ID, not notarized). |
-| Version control | **None yet.** The project is not in Git. |
+| Distribution | **Not set up.** Through GitHub releases. |
 
 Open decisions:
 
@@ -100,7 +99,6 @@ Plus **Esc** while in edit mode (see Overlay).
 
 - App name: **Ringtime**. Bundle / app id: `dev.casarin.ringtime`.
 - About panel: "Made by casarin.dev" linking to https://casarin.dev. Reachable from the app menu and the tray menu.
-- Distributed through GitHub releases (not the App Store).
 - Icons for every platform are in `assets/icons/` (see its README), made from the SVGs in `assets/icons/svg/`.
   Colors: background `#0A2239`, ring `#32E0D1`.
 
