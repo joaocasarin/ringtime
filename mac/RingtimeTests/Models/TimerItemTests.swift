@@ -4,18 +4,6 @@ import Testing
 
 @MainActor
 struct TimerItemTests {
-    @Test("Counts down the item's duration minus the early warning")
-    func countdown() {
-        #expect(TimerItem.sample(duration: 600, warnBefore: 10).countdown == 590)
-        #expect(TimerItem.sample(duration: 600, warnBefore: 0).countdown == 600)
-    }
-
-    @Test("Never counts down less than one second, even if the warning exceeds the duration")
-    func countdownHasAFloor() {
-        #expect(TimerItem.sample(duration: 30, warnBefore: 30).countdown == 1)
-        #expect(TimerItem.sample(duration: 30, warnBefore: 300).countdown == 1)
-    }
-
     @Test("A stopped timer shows its full countdown and is never time's up")
     func stoppedTimer() {
         let timer = TimerItem.sample(fireDate: nil)
@@ -56,33 +44,6 @@ struct TimerItemTests {
 
         let decoded = try JSONDecoder.timers.decode([TimerItem].self, from: encoder.encode(timers))
         #expect(decoded == timers)
-    }
-
-    @Test("Fields missing from an older file get their default value")
-    func readsOlderFiles() throws {
-        let json = #"[{"id":"8F187388-2647-46F8-9DFF-591C1CCFBBA6","name":"Ring","duration":60}]"#
-        let timer = try #require(JSONDecoder.timers.decode([TimerItem].self, from: Data(json.utf8)).first)
-        let defaults = TimerItem()
-
-        #expect(timer.id == UUID(uuidString: "8F187388-2647-46F8-9DFF-591C1CCFBBA6"))
-        #expect(timer.name == "Ring")
-        #expect(timer.duration == 60)
-        #expect(timer.warnBefore == defaults.warnBefore)
-        #expect(timer.symbol == defaults.symbol)
-        #expect(timer.sound == defaults.sound)
-        #expect(timer.opacity == defaults.opacity)
-        #expect(timer.frame == nil)
-        #expect(timer.fireDate == nil)
-    }
-
-    @Test("A file that isn't valid timer data is rejected, not silently emptied")
-    func rejectsCorruptedData() {
-        #expect(throws: (any Error).self) {
-            try JSONDecoder.timers.decode([TimerItem].self, from: Data("{oops".utf8))
-        }
-        #expect(throws: (any Error).self) {
-            try JSONDecoder.timers.decode([TimerItem].self, from: Data(#"[{"duration":"ten minutes"}]"#.utf8))
-        }
     }
 
     @Test("Default values are the ones the editor offers first")

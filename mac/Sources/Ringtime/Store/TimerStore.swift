@@ -19,6 +19,8 @@ final class TimerStore {
     @ObservationIgnored var onAlertDismissed: ((UUID) -> Void)?
 
     @ObservationIgnored private let storage: TimerStorage
+    /// Tests pass their own clock to run whole scenarios in an instant.
+    @ObservationIgnored private let clock: () -> Date
     /// Bursts of changes (e.g. dragging the opacity slider) are written to disk once.
     @ObservationIgnored private let saveDelay: Duration
     @ObservationIgnored private var alertedTimerIDs: Set<UUID> = []
@@ -26,9 +28,10 @@ final class TimerStore {
     @ObservationIgnored private var isLoading = false
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
 
-    init(storage: TimerStorage = .standard, saveDelay: Duration = .milliseconds(500)) {
+    init(storage: TimerStorage = .standard, saveDelay: Duration = .milliseconds(500), clock: @escaping () -> Date = Date.init) {
         self.storage = storage
         self.saveDelay = saveDelay
+        self.clock = clock
         load()
         if Relaunch.happened {
             // Timers already at zero keep blinking after the restart, but don't alert twice.
@@ -51,7 +54,7 @@ final class TimerStore {
     // MARK: Timer actions
 
     func restart(_ id: UUID) {
-        now = Date()
+        now = clock()
         update(id) { $0.fireDate = now.addingTimeInterval($0.countdown) }
         dismissAlert(id)
     }
@@ -139,10 +142,10 @@ final class TimerStore {
         self.ticker = ticker
     }
 
-    /// Alerts once for each timer that has hit zero. The ticker calls it; tests pass their own date.
-    func tick(at date: Date = Date()) {
+    /// Alerts once for each timer that has hit zero. The ticker calls it; tests may pass their own date.
+    func tick(at date: Date? = nil) {
         guard timers.contains(where: \.isRunning) else { return }
-        now = date
+        now = date ?? clock()
         for timer in timers where timer.isTimeUp(at: now) && !alertedTimerIDs.contains(timer.id) {
             alertedTimerIDs.insert(timer.id)
             onTimeUp?(timer)

@@ -1,0 +1,6 @@
+[
+  { "duration": 600, "warnBefore": 10, "countdown": 590 },
+  { "duration": 600, "warnBefore": 0, "countdown": 600 },
+  { "duration": 30, "warnBefore": 30, "countdown": 1, "note": "Never less than one second." },
+  { "duration": 30, "warnBefore": 300, "countdown": 1, "note": "Even when the warning exceeds the duration." }
+]

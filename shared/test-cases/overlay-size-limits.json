@@ -1,0 +1,18 @@
+{
+  "note": "Height 28-120, width 2.5-5 times the height. Frames use a top-left origin with y growing down; a resized frame keeps its top-left corner.",
+  "sizes": [
+    { "requested": { "width": 170, "height": 56 }, "allowed": { "width": 170, "height": 56 }, "note": "The default size is within the limits." },
+    { "requested": { "width": 300, "height": 100 }, "allowed": { "width": 300, "height": 100 } },
+    { "requested": { "width": 1, "height": 1 }, "allowed": { "width": 70, "height": 28 }, "note": "Never so small that the time can't be read." },
+    { "requested": { "width": 5000, "height": 5000 }, "allowed": { "width": 600, "height": 120 }, "note": "Never so large that it covers the game." },
+    { "requested": { "width": 521, "height": 474 }, "allowed": { "width": 521, "height": 120 }, "note": "A nearly square overlay, once saved by Ringtime, where the countdown vanished." },
+    { "requested": { "width": 60, "height": 50 }, "allowed": { "width": 125, "height": 50 }, "note": "Never so narrow that only the icon fits." },
+    { "requested": { "width": 900, "height": 40 }, "allowed": { "width": 200, "height": 40 }, "note": "Never so wide that it's mostly empty." }
+  ],
+  "frames": [
+    {
+      "saved": { "left": 100, "top": 200, "width": 521, "height": 474 },
+      "shown": { "left": 100, "top": 200, "width": 521, "height": 120 }
+    }
+  ]
+}
