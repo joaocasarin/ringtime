@@ -14,7 +14,34 @@ Made by [casarin.dev](https://casarin.dev).
 | Built with | Xcode 27.2, Swift 6.4 (Swift 6 language mode), SwiftUI + AppKit |
 | Languages | English (US), Português (Brasil) |
 
-## Using Ringtime
+## Install
+
+1. Download `Ringtime-<version>.zip` from the [latest release](https://github.com/joaocasarin/ringtime/releases/latest) and open it.
+2. Drag **Ringtime** into your Applications folder, then open it.
+3. macOS blocks it the first time, because the app isn't notarized by Apple. Open
+   **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Ringtime.
+   This is needed once for each version you download.
+4. When macOS asks whether Ringtime may send notifications, click **Allow**.
+
+Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
+The steps below use the English names; on a Mac set to Portuguese, Ringtime shows them in Portuguese.
+
+## Getting started
+
+1. Click **+** (or **Add timer**) and fill in:
+   - **Item duration**: how long the ring or amulet lasts, for example 10 min.
+   - **Hit zero before it ends**: how many seconds early you want the alert, to have time to swap it.
+   - A name, an icon and a sound. **Opacity** sets how see-through the overlay is.
+2. Click **Edit overlays**. Drag each timer's overlay to where you want it over the game,
+   and resize it from its bottom-right corner. Press **Esc** when you're done.
+3. In the game, press **⇧⌘1** to start the first timer in the list (⇧⌘2 for the second, and so on).
+   Press it again to restart it from the full time; press **⌃⌘1** to stop it.
+4. When it hits zero, a sound plays, the overlay's border blinks red and a notification offers **Restart** or **Stop**.
+
+You can close the main window: Ringtime keeps running in the menu bar, where its icon gives you every timer,
+**Edit overlays**, **Settings…** and **Quit**. To have it ready every time, turn on **Open at login** at the bottom of the main window.
+
+## Shortcuts
 
 | Shortcut | What it does |
 |---|---|
@@ -34,6 +61,7 @@ Changing the language restarts Ringtime; timers keep running.
 ```
 ringtime/
 ├── SPEC.md               behavior shared by every platform, and what is done or planned
+├── .github/workflows/    Mac tests and Mac release (see Publishing a release)
 ├── assets/icons/         icon sources and ready-made icons for every platform (see its README)
 └── mac/
     ├── Sources/Ringtime/
@@ -49,7 +77,10 @@ ringtime/
     ├── Resources/
     │   ├── Localization/ one JSON file per language: all user-facing text
     │   └── en.lproj, pt-BR.lproj  needed for macOS to draw its own menus (Hide, Quit…) in that language
-    └── scripts/check-l10n.py   build step that fails if a language file misses a key
+    ├── scripts/
+    │   ├── check-l10n.py       build step that fails if a language file misses a key
+    │   └── test-summary.py     results and coverage shown on each GitHub Actions run
+    └── build.sh          universal Release build; with a version, also the release zip
 ```
 
 Views call `TimerStore` directly; there are no other layers.
@@ -85,16 +116,22 @@ posting notifications, opening windows, a real key press). They are checked by h
 With Xcode open on the same project, `xcodebuild` has occasionally kept running after the tests passed.
 Stop it with ⌃C; the results printed above are valid.
 
-## Release builds
+## Publishing a release
 
-- `cd mac && ./build.sh` builds `build/Ringtime.app` for Apple Silicon only.
-- For a build that also runs on Intel Macs: in Xcode, set the destination to **Any Mac**, then
-  Product › Archive › Distribute App › Custom › Copy App.
+In GitHub, open **Actions › Mac release › Run workflow** and type the version (like `0.2.0`).
+It runs the tests, builds the app for Apple Silicon and Intel, and publishes a release with the zip,
+its SHA-256 and the install steps. The version is stamped into the app only; the project keeps `0.1.0`.
 
-Without a paid Apple Developer membership the app is signed only for this Mac. Anyone who downloads it has to
-allow it once: open it, then System Settings › Privacy & Security › **Open Anyway**.
-With a membership, sign it with a Developer ID certificate and notarize it; the Hardened Runtime that
-notarization needs is already on.
+**Mac tests** runs by itself on every push to `main` and every pull request that touches `mac/`.
+When tests fail, the run keeps the `.xcresult` for 7 days; open it in Xcode to see what failed.
+
+Both run on GitHub's `xcode-27` machines with Xcode 27.2. Only the Apple Silicon half of the app is ever tested there:
+no GitHub-hosted Intel machine has Xcode 27.
+
+`cd mac && ./build.sh 0.2.0` builds the same zip locally, in `mac/build/`. Without a version it only builds the app.
+
+The app isn't notarized (that needs a paid Apple Developer membership), so anyone who downloads it has to allow it once:
+open it, then System Settings › Privacy & Security › **Open Anyway**. The Hardened Runtime that notarization needs is already on.
 
 ## Troubleshooting
 
