@@ -68,6 +68,10 @@ jobs:
     # Proves the shared logic runs off Windows, which is what lets it be developed and tested on a Mac.
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        # windows/global.json, which picks the SDK and the test runner, only applies inside windows/.
+        working-directory: windows
     steps:
       - uses: actions/checkout@v7
 
@@ -76,4 +80,4 @@ jobs:
           global-json-file: windows/global.json
 
       - name: Run the Core tests
-        run: dotnet test --project windows/tests/Ringtime.Core.Tests --configuration Release
+        run: dotnet test --project tests/Ringtime.Core.Tests --configuration Release
