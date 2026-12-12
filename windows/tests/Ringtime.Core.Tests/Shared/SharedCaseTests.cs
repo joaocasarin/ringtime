@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Time.Testing;
 using Ringtime.Models;
 using Ringtime.Overlay;
 using Ringtime.Store;
@@ -173,4 +175,132 @@ public sealed class SharedCaseTests
             timer.FireDate is { } fireDate
                 ? fireDate.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)
                 : null);
+
+    // Sequences of timer actions
+
+    public sealed record ScenarioTimer(double Duration, double WarnBefore);
+
+    public sealed record ScenarioExpectation(int? Timer, string? State, double? Remaining, int? Alerts, int? Dismissed, int? Count);
+
+    public sealed record ScenarioStep(
+        double At,
+        [property: JsonPropertyName("do")] string? Action,
+        int? Timer,
+        double? Duration,
+        ScenarioExpectation? Expect);
+
+    public sealed record TimerScenario(string Name, List<ScenarioTimer> Timers, List<ScenarioStep> Steps);
+
+    public sealed record TimerScenarioFile(List<TimerScenario> Scenarios);
+
+    public static TheoryData<TimerScenario> TimerScenarioCases() =>
+        new(SharedCases.Load<TimerScenarioFile>("timer-scenarios.json").Scenarios);
+
+    [Theory]
+    [MemberData(nameof(TimerScenarioCases))]
+    public void TimerScenarioMatchesSharedCase(TimerScenario scenario)
+    {
+        using var folder = new TemporaryFolder();
+        var storage = new TimerStorage(folder.Path);
+        storage.Save(scenario.Timers.Select(timer => new TimerItem { Duration = timer.Duration, WarnBefore = timer.WarnBefore }).ToList());
+        var start = DateTimeOffset.FromUnixTimeSeconds(1_796_760_000);
+        var clock = new FakeTimeProvider(start);
+        var store = new TimerStore(storage, clock, _ => new OverlayFrame(0, 0, 170, 56));
+        var alerts = 0;
+        var dismissed = 0;
+        store.TimeUp += _ => alerts++;
+        store.AlertDismissed += _ => dismissed++;
+
+        foreach (var step in scenario.Steps)
+        {
+            clock.SetUtcNow(start.AddSeconds(step.At));
+            if (step.Action is { } action)
+            {
+                PerformScenarioAction(store, action, step);
+            }
+
+            store.Tick();
+
+            if (step.Expect is not { } expect)
+            {
+                continue;
+            }
+
+            var now = clock.GetUtcNow();
+            if (expect.Count is { } count)
+            {
+                Assert.Equal(count, store.Timers.Count);
+            }
+
+            if (expect.Alerts is { } expectedAlerts)
+            {
+                Assert.Equal(expectedAlerts, alerts);
+            }
+
+            if (expect.Dismissed is { } expectedDismissed)
+            {
+                Assert.Equal(expectedDismissed, dismissed);
+            }
+
+            if (expect.Timer is { } index)
+            {
+                var timer = store.Timers[index];
+                if (expect.State is { } state)
+                {
+                    Assert.Equal(state, ScenarioState(timer, now));
+                }
+
+                if (expect.Remaining is { } remaining)
+                {
+                    Assert.Equal(remaining, timer.Remaining(now));
+                }
+            }
+        }
+    }
+
+    private static void PerformScenarioAction(TimerStore store, string action, ScenarioStep step)
+    {
+        switch (action)
+        {
+            case "restart":
+                store.Restart(IdOf(store, step));
+                break;
+            case "stop":
+                store.Stop(IdOf(store, step));
+                break;
+            case "toggle":
+                store.ToggleAt(step.Timer ?? throw new InvalidOperationException("toggle needs a timer index."));
+                break;
+            case "remove":
+                store.Remove(IdOf(store, step));
+                break;
+            case "edit":
+                store.BeginEdit(IdOf(store, step));
+                var draft = Assert.IsType<EditorDraft>(store.Draft);
+                store.Commit(draft with { Item = draft.Item with { Duration = step.Duration ?? draft.Item.Duration } });
+                break;
+            case "editRemoved":
+                store.BeginEdit(IdOf(store, step));
+                var removedDraft = Assert.IsType<EditorDraft>(store.Draft);
+                store.Remove(removedDraft.Id);
+                store.Commit(removedDraft);
+                break;
+            default:
+                Assert.Fail($"Unknown action {action} at {step.At} s");
+                break;
+        }
+    }
+
+    private static Guid IdOf(TimerStore store, ScenarioStep step) =>
+        store.Timers[step.Timer ?? throw new InvalidOperationException("This action needs a timer index.")].Id;
+
+    private static string ScenarioState(TimerItem timer, DateTimeOffset now)
+    {
+        if (timer.IsTimeUp(now))
+        {
+            return "timesUp";
+        }
+
+        return timer.IsRunning ? "running" : "stopped";
+    }
 }
