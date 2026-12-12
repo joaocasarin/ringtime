@@ -115,6 +115,43 @@ struct OverlayEditHandleTests {
         #expect(finishes == 0)
     }
 
+    @Test("The pointer is an open hand over the overlay and a diagonal arrow over its resize corner")
+    func pointerAtRest() {
+        #expect(handle.cursor(at: NSPoint(x: 50, y: 30)) === NSCursor.openHand)
+        #expect(handle.cursor(at: NSPoint(x: startFrame.width - 5, y: 5)) === OverlayEditHandle.resizeCursor)
+        #expect(handle.cursor(at: NSPoint(x: 5, y: 5)) === NSCursor.openHand, "only the bottom-right corner resizes")
+    }
+
+    @Test("While dragging, the pointer is a closed hand, or stays the diagonal arrow while resizing")
+    func pointerWhileDragging() {
+        drag(from: NSPoint(x: 50, y: 30), by: CGVector(dx: 10, dy: 0), release: false)
+        #expect(handle.cursor(at: NSPoint(x: 50, y: 30)) === NSCursor.closedHand)
+        handle.stopTracking()
+
+        drag(from: NSPoint(x: startFrame.width - 5, y: 5), by: CGVector(dx: 10, dy: -10), release: false)
+        #expect(handle.cursor(at: NSPoint(x: 50, y: 30)) === OverlayEditHandle.resizeCursor, "even if the pointer leaves the corner")
+    }
+
+    @Test("Going back to an open hand once the mouse is released")
+    func pointerAfterDragging() {
+        drag(from: NSPoint(x: 50, y: 30), by: CGVector(dx: 10, dy: 0))
+        #expect(handle.cursor(at: NSPoint(x: 50, y: 30)) === NSCursor.openHand)
+    }
+
+    @Test("The resize pointer has a real image, on every supported macOS version")
+    func resizePointerImage() {
+        let image = OverlayEditHandle.resizeCursor.image
+        #expect(image.size.width > 0 && image.size.height > 0)
+    }
+
+    @Test("On macOS 14, which has no diagonal resize pointer, one is drawn, centered on its hot spot")
+    func drawnResizePointer() {
+        let cursor = OverlayEditHandle.drawnResizeCursor()
+        let size = cursor.image.size
+        #expect(size == NSSize(width: 20, height: 20))
+        #expect(cursor.hotSpot == NSPoint(x: size.width / 2, y: size.height / 2))
+    }
+
     @Test("Accepts the first click, so dragging works without focusing Ringtime first")
     func firstClick() {
         #expect(handle.acceptsFirstMouse(for: nil))
