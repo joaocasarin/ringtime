@@ -21,7 +21,6 @@
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         <TextBlock HorizontalAlignment="Center">
             <Run Text="{v:Tr AboutMadeBy}" />
-            <Run Text=" " />
             <Hyperlink NavigateUri="https://casarin.dev" RequestNavigate="OnRequestNavigate">casarin.dev</Hyperlink>
         </TextBlock>
     </StackPanel>
