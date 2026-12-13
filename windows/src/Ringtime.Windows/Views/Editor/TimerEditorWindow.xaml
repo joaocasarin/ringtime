@@ -1,0 +1,82 @@
+<Window x:Class="Ringtime.Views.Editor.TimerEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Ringtime.Views"
+        xmlns:e="clr-namespace:Ringtime.Views.Editor"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="14">
+            <Button x:Name="SaveButton"
+                    DockPanel.Dock="Right"
+                    MinWidth="80"
+                    Padding="12,3"
+                    IsDefault="True"
+                    Click="OnSave" />
+            <Button DockPanel.Dock="Right"
+                    MinWidth="80"
+                    Margin="0,0,8,0"
+                    Padding="12,3"
+                    IsCancel="True"
+                    Content="{v:Tr Cancel}" />
+            <Button x:Name="RemoveButton"
+                    DockPanel.Dock="Left"
+                    Padding="12,3"
+                    Content="{v:Tr Remove}"
+                    Click="OnRemove" />
+        </DockPanel>
+
+        <StackPanel Margin="14,14,14,4">
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr NameLabel}" />
+                <TextBox x:Name="NameBox" VerticalContentAlignment="Center" />
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr IconLabel}" />
+                <e:IconPicker x:Name="Icons" />
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr ItemDurationLabel}" />
+                <e:DurationField x:Name="DurationInput" />
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr ZeroBeforeEndLabel}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Width="28" Content="&#x2212;" Click="OnWarnLess" />
+                    <TextBlock x:Name="WarnValue" Width="70" VerticalAlignment="Center" TextAlignment="Center" />
+                    <Button Width="28" Content="+" Click="OnWarnMore" />
+                </StackPanel>
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr OverlayCountsLabel}" />
+                <TextBlock x:Name="CountdownValue"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr SoundLabel}" />
+                <e:SoundPicker x:Name="SoundInput" />
+            </DockPanel>
+
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr OpacityLabel}" />
+                <StackPanel Orientation="Horizontal">
+                    <Slider x:Name="OpacitySlider" Width="220" VerticalAlignment="Center" />
+                    <TextBlock x:Name="OpacityValue"
+                               Width="40"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               TextAlignment="Right" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>
