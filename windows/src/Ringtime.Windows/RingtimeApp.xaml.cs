@@ -24,6 +24,7 @@ public partial class RingtimeApp : Application
     private OverlayManager? _overlays;
     private HotKeyManager? _hotKeys;
     private EscapeEndsEditing? _escape;
+    private NotificationManager? _notifications;
     private bool _quitting;
 
     public static new RingtimeApp Current => (RingtimeApp)Application.Current;
@@ -83,6 +84,7 @@ public partial class RingtimeApp : Application
         AppWindows = new AppWindows(Store, () => _quitting);
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
+        StartAlerts();
         StartHotKeys();
         _overlays = new OverlayManager(Store, Shortcuts, Localizer);
         _tray = new TrayIcon(Store, Localizer, ShowMainWindow, Quit);
@@ -104,11 +106,25 @@ public partial class RingtimeApp : Application
             Store.SaveNow();
         }
 
+        _notifications?.Dispose();
         _escape?.Dispose();
         _hotKeys?.Dispose();
         _tray?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
+    }
+
+    // The sound plays even with notifications off or Do Not Disturb on, like the blinking border.
+    private void StartAlerts()
+    {
+        var notifications = new NotificationManager(Store, Localizer, AppId, Dispatcher);
+        Store.TimeUp += timer =>
+        {
+            SoundPlayer.Play(timer.Sound);
+            notifications.Post(timer);
+        };
+        MainWindow!.Activated += (_, _) => notifications.RefreshStatus();
+        _notifications = notifications;
     }
 
     // Registered before anything else listens to shortcut changes, so the problems are current when they look.
