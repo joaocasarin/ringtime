@@ -64,6 +64,7 @@
     "settingsShortcutsNote": "Press these keys with the timer's number in the list (1–9).",
     "shortcutTakenByMacOS": "{keys} is used by macOS",
     "shortcutTakenByOtherApp": "{keys} is used by another app",
+    "shortcutTakenOnWindows": "{keys} is used by Windows or another app",
     "openKeyboardSettings": "Open Keyboard Shortcuts…",
     "shortcutsBlockedMessage": "Some shortcuts won't work: {keys}.",
     "shortcutsBlockedButton": "Change…"

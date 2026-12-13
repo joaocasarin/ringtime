@@ -64,6 +64,7 @@
     "settingsShortcutsNote": "Use estas teclas junto com o número do temporizador na lista (1–9).",
     "shortcutTakenByMacOS": "{keys} é usado pelo macOS",
     "shortcutTakenByOtherApp": "{keys} é usado por outro app",
+    "shortcutTakenOnWindows": "{keys} é usado pelo Windows ou por outro app",
     "openKeyboardSettings": "Abrir Atalhos de Teclado…",
     "shortcutsBlockedMessage": "Alguns atalhos não vão funcionar: {keys}.",
     "shortcutsBlockedButton": "Alterar…"

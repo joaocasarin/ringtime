@@ -39,7 +39,7 @@ public enum L10n
     // Settings
     SettingsLanguageLabel, SettingsLanguageNote,
     SettingsRestartShortcutLabel, SettingsToggleShortcutLabel, SettingsShortcutsNote,
-    ShortcutTakenByMacOS, ShortcutTakenByOtherApp, OpenKeyboardSettings,
+    ShortcutTakenByMacOS, ShortcutTakenByOtherApp, ShortcutTakenOnWindows, OpenKeyboardSettings,
 
     // Shortcut warning (main window)
     ShortcutsBlockedMessage, ShortcutsBlockedButton,

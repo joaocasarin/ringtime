@@ -9,7 +9,9 @@ using Ringtime.Overlay;
 using Ringtime.Store;
 using Ringtime.Support;
 using Ringtime.Tray;
+using Ringtime.Views;
 using Ringtime.Views.Main;
+using Ringtime.Views.Settings;
 
 namespace Ringtime;
 
@@ -25,7 +27,8 @@ public partial class RingtimeApp : Application
     private HotKeyManager? _hotKeys;
     private EscapeEndsEditing? _escape;
     private NotificationManager? _notifications;
-    private bool _quitting;
+    private SettingsWindow? _settings;
+    private AboutWindow? _about;
 
     public static new RingtimeApp Current => (RingtimeApp)Application.Current;
 
@@ -37,21 +40,37 @@ public partial class RingtimeApp : Application
 
     public AppWindows AppWindows { get; private set; } = null!;
 
-    public void ShowMainWindow()
+    /// <summary>Set once Quit starts, so closing windows during shutdown really closes them.</summary>
+    public bool Quitting { get; private set; }
+
+    public void ShowMainWindow() => BringToFront(MainWindow!);
+
+    public void ShowSettings()
     {
-        var main = MainWindow!;
-        main.Show();
-        if (main.WindowState == WindowState.Minimized)
+        if (_settings is null)
         {
-            main.WindowState = WindowState.Normal;
+            _settings = new SettingsWindow();
+            AppWindows.Track(_settings);
         }
 
-        main.Activate();
+        BringToFront(_settings);
+    }
+
+    public void ShowAbout()
+    {
+        _about ??= new AboutWindow();
+        BringToFront(_about);
+    }
+
+    public void OpenEditor(Guid? id)
+    {
+        ShowMainWindow();
+        ((Views.Main.MainWindow)MainWindow!).OpenEditor(id);
     }
 
     public void Quit()
     {
-        _quitting = true;
+        Quitting = true;
         Shutdown();
     }
 
@@ -61,7 +80,8 @@ public partial class RingtimeApp : Application
         Log.Start(DataFolder(Environment.SpecialFolder.LocalApplicationData));
         DispatcherUnhandledException += (_, args) => Log.Error("Unhandled exception", args.Exception);
 
-        _instance = SingleInstance.Start(relaunched: e.Args.Contains(LaunchArguments.Relaunched));
+        var relaunched = e.Args.Contains(LaunchArguments.Relaunched);
+        _instance = SingleInstance.Start(relaunched);
         if (_instance is null)
         {
             Shutdown();
@@ -77,22 +97,28 @@ public partial class RingtimeApp : Application
             new TimerStorage(folder),
             TimeProvider.System,
             ScreenInfo.DefaultFrame,
-            relaunched: e.Args.Contains(LaunchArguments.Relaunched));
+            relaunched);
         Store.SaveFailed += () => Log.Error("Could not save timers.json");
         _clock = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) => Store.Tick(), Dispatcher);
 
-        AppWindows = new AppWindows(Store, () => _quitting);
+        AppWindows = new AppWindows(Store, () => Quitting);
+        StartHotKeys();
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
         StartAlerts();
-        StartHotKeys();
         _overlays = new OverlayManager(Store, Shortcuts, Localizer);
-        _tray = new TrayIcon(Store, Localizer, ShowMainWindow, Quit);
+        _tray = new TrayIcon(this);
         _instance.OnShowRequested(ShowMainWindow, Dispatcher);
 
         if (!e.Args.Contains(LaunchArguments.Background))
         {
             ShowMainWindow();
+        }
+
+        // A language change restarts Ringtime from Settings, so Settings reopens where the user left it.
+        if (relaunched)
+        {
+            ShowSettings();
         }
 
         Log.Info($"Started, {Store.Timers.Count} timers");
@@ -136,6 +162,17 @@ public partial class RingtimeApp : Application
         Shortcuts.Problems = _hotKeys.Register(Shortcuts.Restart, Shortcuts.Toggle);
         Shortcuts.Changed += () => Shortcuts.Problems = _hotKeys.Register(Shortcuts.Restart, Shortcuts.Toggle);
         _escape = new EscapeEndsEditing(Store, _hotKeys);
+    }
+
+    private static void BringToFront(Window window)
+    {
+        window.Show();
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
     }
 
     private static string DataFolder(Environment.SpecialFolder root) =>

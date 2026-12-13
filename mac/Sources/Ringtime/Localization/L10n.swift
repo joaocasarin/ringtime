@@ -35,7 +35,7 @@ enum L10n: String, CaseIterable {
     // Settings
     case settingsLanguageLabel, settingsLanguageNote
     case settingsRestartShortcutLabel, settingsToggleShortcutLabel, settingsShortcutsNote
-    case shortcutTakenByMacOS, shortcutTakenByOtherApp, openKeyboardSettings
+    case shortcutTakenByMacOS, shortcutTakenByOtherApp, shortcutTakenOnWindows, openKeyboardSettings
 
     // Shortcut warning (main window)
     case shortcutsBlockedMessage, shortcutsBlockedButton

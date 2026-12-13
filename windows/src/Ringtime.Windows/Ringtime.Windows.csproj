@@ -28,6 +28,7 @@
   <ItemGroup>
     <Resource Include="..\..\..\assets\icons\windows\tray\ringtime-white.ico" Link="Resources\tray-white.ico" />
     <Resource Include="..\..\..\assets\icons\windows\tray\ringtime-black.ico" Link="Resources\tray-black.ico" />
+    <Resource Include="..\..\..\assets\icons\windows\Ringtime.ico" Link="Resources\app.ico" />
   </ItemGroup>
 
 </Project>
