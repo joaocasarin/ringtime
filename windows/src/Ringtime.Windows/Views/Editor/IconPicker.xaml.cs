@@ -16,8 +16,12 @@ public partial class IconPicker : UserControl
             var glyph = SymbolGlyphs.For(symbol);
             var button = new Button
             {
-                Width = 26,
-                Height = 26,
+                Width = 34,
+                Height = 34,
+                // Fluent buttons are padded for text, which clips a lone glyph.
+                Padding = new Thickness(0),
+                MinWidth = 0,
+                MinHeight = 0,
                 Margin = new Thickness(1),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Tag = symbol,

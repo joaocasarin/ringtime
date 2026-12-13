@@ -29,8 +29,11 @@ public partial class TimerRow : UserControl
         InitializeComponent();
         _timer = timer;
         _edit = edit;
+        // Setting the range moves the slider's value, which must not count as the user picking an opacity.
+        _syncingOpacity = true;
         OpacitySlider.Minimum = TimerItem.MinOpacity;
         OpacitySlider.Maximum = TimerItem.MaxOpacity;
+        _syncingOpacity = false;
     }
 
     public void Update(TimerItem timer, int index, bool editMode)
@@ -44,7 +47,7 @@ public partial class TimerRow : UserControl
         NameText.Text = timer.Name;
         Subtitle.Text = SubtitleText();
 
-        RestartButton.Content = timer.IsRunning ? RefreshGlyph : PlayGlyph;
+        RestartGlyph.Text = timer.IsRunning ? RefreshGlyph : PlayGlyph;
         RestartButton.ToolTip = TrExtension.Get(timer.IsRunning ? L10n.Restart : L10n.Start);
         StopButton.IsEnabled = timer.IsRunning;
         MoveUpItem.IsEnabled = index > 0;

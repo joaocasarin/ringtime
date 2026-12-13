@@ -50,6 +50,20 @@ public partial class DurationField : UserControl
         DurationChanged?.Invoke();
     }
 
+    // Typing replaces the value, like the Mac's field, instead of adding digits to it.
+    private void OnGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => ((TextBox)sender).SelectAll();
+
+    // Otherwise the click that focuses the box places the caret and drops that selection.
+    private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var box = (TextBox)sender;
+        if (!box.IsKeyboardFocusWithin)
+        {
+            box.Focus();
+            e.Handled = true;
+        }
+    }
+
     // Out-of-range or emptied values are replaced by the clamped duration when the user leaves the box.
     private void OnLostFocus(object sender, RoutedEventArgs e) => Duration = _duration;
 }

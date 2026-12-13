@@ -6,11 +6,10 @@
         <Button DockPanel.Dock="Right"
                 Margin="6,0,0,0"
                 Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"
-                FontFamily="Segoe Fluent Icons"
-                FontSize="14"
-                Content="&#xE767;"
                 ToolTip="{v:Tr PreviewSoundHelp}"
-                Click="OnPreview" />
+                Click="OnPreview">
+            <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE767;" />
+        </Button>
         <ComboBox x:Name="Combo"
                   DisplayMemberPath="Value"
                   SelectedValuePath="Key"

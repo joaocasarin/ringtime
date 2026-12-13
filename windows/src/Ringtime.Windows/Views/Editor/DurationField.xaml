@@ -4,19 +4,23 @@
              xmlns:v="clr-namespace:Ringtime.Views">
     <StackPanel Orientation="Horizontal">
         <TextBox x:Name="MinutesBox"
-                 Width="60"
+                 Width="96"
                  MaxLength="5"
                  VerticalContentAlignment="Center"
                  PreviewTextInput="OnPreviewTextInput"
                  TextChanged="OnTextChanged"
+                 GotKeyboardFocus="OnGotKeyboardFocus"
+                 PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
                  LostFocus="OnLostFocus" />
         <TextBlock Margin="4,0,12,0" VerticalAlignment="Center" Text="{v:Tr MinutesUnit}" />
         <TextBox x:Name="SecondsBox"
-                 Width="48"
+                 Width="72"
                  MaxLength="2"
                  VerticalContentAlignment="Center"
                  PreviewTextInput="OnPreviewTextInput"
                  TextChanged="OnTextChanged"
+                 GotKeyboardFocus="OnGotKeyboardFocus"
+                 PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
                  LostFocus="OnLostFocus" />
         <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" Text="{v:Tr SecondsUnit}" />
     </StackPanel>

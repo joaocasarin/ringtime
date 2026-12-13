@@ -11,7 +11,7 @@ public static class SymbolGlyphs
 
     private static readonly Dictionary<string, Glyph> Glyphs = new()
     {
-        ["circle.circle"] = new(Fluent, ""),
+        ["circle.circle"] = new(Symbol, "◎"),
         ["circle.dashed"] = new(Symbol, "◌"),
         ["seal.fill"] = new(Fluent, ""),
         ["shield.fill"] = new(Fluent, ""),

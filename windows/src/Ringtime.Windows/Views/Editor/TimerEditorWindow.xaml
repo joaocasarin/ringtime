@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:Ringtime.Views"
         xmlns:e="clr-namespace:Ringtime.Views.Editor"
-        Width="420"
+        Width="480"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -48,9 +48,9 @@
             <DockPanel Margin="0,0,0,10">
                 <TextBlock DockPanel.Dock="Left" Width="150" VerticalAlignment="Center" Text="{v:Tr ZeroBeforeEndLabel}" />
                 <StackPanel Orientation="Horizontal">
-                    <Button Width="28" Content="&#x2212;" Click="OnWarnLess" />
+                    <Button Width="36" Padding="0" MinWidth="0" Content="&#x2212;" Click="OnWarnLess" />
                     <TextBlock x:Name="WarnValue" Width="70" VerticalAlignment="Center" TextAlignment="Center" />
-                    <Button Width="28" Content="+" Click="OnWarnMore" />
+                    <Button Width="36" Padding="0" MinWidth="0" Content="+" Click="OnWarnMore" />
                 </StackPanel>
             </DockPanel>
 

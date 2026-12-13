@@ -20,14 +20,19 @@
                               Content="{v:Tr EditOverlays}"
                               Padding="10,4"
                               Margin="0,0,6,0"
+                              VerticalAlignment="Stretch"
                               IsChecked="{Binding EditMode, Mode=TwoWay}" />
+                <!-- Stretched to the row, which the toggle's text sets, so both buttons are the same height. -->
                 <Button Grid.Column="2"
-                        Width="32"
-                        Height="28"
-                        FontFamily="Segoe Fluent Icons"
-                        Content="&#xE710;"
+                        Width="36"
+                        Padding="0"
+                        MinWidth="0"
+                        MinHeight="0"
+                        VerticalAlignment="Stretch"
                         ToolTip="{v:Tr AddTimerHelp}"
-                        Click="OnAddClick" />
+                        Click="OnAddClick">
+                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE710;" />
+                </Button>
             </Grid>
             <TextBlock x:Name="EditHint"
                        Text="{v:Tr EditModeHint}"
