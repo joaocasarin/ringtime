@@ -40,14 +40,14 @@
 
                 <Button x:Name="RestartButton"
                         Grid.Column="3"
-                        Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"
+                        Style="{StaticResource GlyphButton}"
                         Click="OnRestart">
                     <TextBlock x:Name="RestartGlyph" FontFamily="Segoe Fluent Icons" FontSize="14" />
                 </Button>
 
                 <Button x:Name="StopButton"
                         Grid.Column="4"
-                        Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"
+                        Style="{StaticResource GlyphButton}"
                         ToolTip="{v:Tr Stop}"
                         Click="OnStop">
                     <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE71A;" />
@@ -55,7 +55,7 @@
 
                 <Button x:Name="MenuButton"
                         Grid.Column="5"
-                        Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"
+                        Style="{StaticResource GlyphButton}"
                         Click="OnMenu">
                     <!-- The icon font is set on the glyph only: set on the button, the menu would inherit it. -->
                     <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE712;" />
