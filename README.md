@@ -16,7 +16,7 @@ Made by [casarin.dev](https://casarin.dev).
 
 ## Install
 
-1. Download `Ringtime-<version>.dmg` from the [latest release](https://github.com/joaocasarin/ringtime/releases/latest) and open it.
+1. Download `Ringtime-<version>.dmg` from the newest Mac release on the [releases page](https://github.com/joaocasarin/ringtime/releases) and open it.
 2. In the window that opens, drag **Ringtime** onto **Applications**. Then open Ringtime from your Applications folder.
 3. macOS blocks it the first time, because the app isn't notarized by Apple. Open
    **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Ringtime.
@@ -61,7 +61,7 @@ Changing the language restarts Ringtime; timers keep running.
 ```
 ringtime/
 ├── SPEC.md               behavior shared by every platform, and what is done or planned
-├── .github/workflows/    Mac tests and Mac release (see Publishing a release)
+├── .github/workflows/    Tests and releases for each platform (see Publishing a release)
 ├── assets/icons/         icon sources and ready-made icons for every platform (see its README)
 ├── shared/localization/  one JSON file per language: all user-facing text, for every platform
 └── mac/
@@ -118,9 +118,14 @@ Stop it with ⌃C; the results printed above are valid.
 
 ## Publishing a release
 
-In GitHub, open **Actions › Mac release › Run workflow** and type the version (like `0.2.0`).
-It runs the tests, builds the app for Apple Silicon and Intel, and publishes a release with the .dmg,
-its SHA-256 and the install steps. The version is stamped into the app only; the project keeps `0.1.0`.
+Mac and Windows are released apart, each with its own version and tags (`mac-v0.3.0`, `windows-v0.1.0`; the older
+`v0.1.0` and `v0.2.0` are Mac releases). In GitHub, open **Actions › Mac release** or **Actions › Windows release ›
+Run workflow** and type the version (like `0.2.0`).
+- **Mac release** runs the Mac tests, builds the app for Apple Silicon and Intel, and publishes the .dmg.
+- **Windows release** runs the Windows tests and publishes one installer for x64 and Arm64.
+
+Each release also carries the file's SHA-256 and the install steps. The version is stamped into the app only;
+the projects keep `0.1.0`.
 
 **Mac tests** runs by itself on every push to `main` and every pull request that touches `mac/`.
 When tests fail, the run keeps the `.xcresult` for 7 days; open it in Xcode to see what failed.
