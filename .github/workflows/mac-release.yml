@@ -42,10 +42,11 @@ jobs:
             exit 1
           fi
 
+      # Mac and Windows are released apart, each with its own tags; v0.1.0 and v0.2.0 are Mac releases from before.
       - name: The version is new
         run: |
-          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/v$VERSION" > /dev/null; then
-            echo "::error::v$VERSION already exists."
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/mac-v$VERSION" "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Mac $VERSION was already released."
             exit 1
           fi
 
@@ -97,7 +98,11 @@ jobs:
       - name: Publish the release
         run: |
           # --notes goes before the notes --generate-notes lists from the commits.
-          flags=(--title "Ringtime $VERSION" --notes "$(cat build/release-notes.md)" --generate-notes --target "$GITHUB_SHA")
+          flags=(--title "Ringtime $VERSION for Mac" --notes "$(cat build/release-notes.md)" --generate-notes --target "$GITHUB_SHA")
+          # The commit list starts at the last Mac release, not at a Windows one.
+          previous=$(git ls-remote --tags --refs "https://github.com/$GITHUB_REPOSITORY.git" | sed 's#.*refs/tags/##' \
+            | { grep -E '^(mac-)?v[0-9]' || true; } | awk '{ v = $0; sub(/^mac-/, "", v); print v, $0 }' | sort -V | tail -n 1 | cut -d ' ' -f 2)
+          if [ -n "$previous" ]; then flags+=(--notes-start-tag "$previous"); fi
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
-          gh release create "v$VERSION" "build/Ringtime-$VERSION.dmg" "build/Ringtime-$VERSION.dmg.sha256" "${flags[@]}"
-          echo "Published [Ringtime $VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)." >> "$GITHUB_STEP_SUMMARY"
+          gh release create "mac-v$VERSION" "build/Ringtime-$VERSION.dmg" "build/Ringtime-$VERSION.dmg.sha256" "${flags[@]}"
+          echo "Published [Ringtime $VERSION for Mac]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/mac-v$VERSION)." >> "$GITHUB_STEP_SUMMARY"
