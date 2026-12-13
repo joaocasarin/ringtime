@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Ringtime.Alerts;
 using Ringtime.App;
 using Ringtime.Localization;
 using Ringtime.Overlay;
@@ -21,6 +22,8 @@ public partial class RingtimeApp : Application
     private DispatcherTimer? _clock;
     private TrayIcon? _tray;
     private OverlayManager? _overlays;
+    private HotKeyManager? _hotKeys;
+    private EscapeEndsEditing? _escape;
     private bool _quitting;
 
     public static new RingtimeApp Current => (RingtimeApp)Application.Current;
@@ -80,6 +83,7 @@ public partial class RingtimeApp : Application
         AppWindows = new AppWindows(Store, () => _quitting);
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
+        StartHotKeys();
         _overlays = new OverlayManager(Store, Shortcuts, Localizer);
         _tray = new TrayIcon(Store, Localizer, ShowMainWindow, Quit);
         _instance.OnShowRequested(ShowMainWindow, Dispatcher);
@@ -100,9 +104,22 @@ public partial class RingtimeApp : Application
             Store.SaveNow();
         }
 
+        _escape?.Dispose();
+        _hotKeys?.Dispose();
         _tray?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
+    }
+
+    // Registered before anything else listens to shortcut changes, so the problems are current when they look.
+    private void StartHotKeys()
+    {
+        _hotKeys = new HotKeyManager();
+        _hotKeys.RestartPressed += Store.RestartAt;
+        _hotKeys.TogglePressed += Store.ToggleAt;
+        Shortcuts.Problems = _hotKeys.Register(Shortcuts.Restart, Shortcuts.Toggle);
+        Shortcuts.Changed += () => Shortcuts.Problems = _hotKeys.Register(Shortcuts.Restart, Shortcuts.Toggle);
+        _escape = new EscapeEndsEditing(Store, _hotKeys);
     }
 
     private static string DataFolder(Environment.SpecialFolder root) =>
