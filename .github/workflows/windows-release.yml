@@ -77,12 +77,14 @@ jobs:
         with:
           global-json-file: windows/global.json
 
-      # From the official site, pinned to one version; the image may carry an older Inno Setup, so this one goes first on PATH.
+      # The official download, which the Inno Setup site links to on GitHub, pinned to one version.
+      # The image may carry an older Inno Setup, so this one goes first on PATH.
       - name: Install Inno Setup
         run: |
           $installer = "$env:RUNNER_TEMP\innosetup.exe"
           $folder = "$env:RUNNER_TEMP\InnoSetup"
-          Invoke-WebRequest "https://files.jrsoftware.org/is/7/innosetup-$env:INNO_SETUP-x64.exe" -OutFile $installer
+          $tag = "is-" + $env:INNO_SETUP.Replace(".", "_")
+          Invoke-WebRequest "https://github.com/jrsoftware/issrc/releases/download/$tag/innosetup-$env:INNO_SETUP-x64.exe" -OutFile $installer
           Start-Process $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/CURRENTUSER", "/DIR=$folder" -Wait
           if (-not (Test-Path "$folder\ISCC.exe")) { throw "Inno Setup did not install" }
           Add-Content $env:GITHUB_PATH $folder
