@@ -17,4 +17,10 @@ internal static class ScreenInfo
         var area = new ScreenArea(work.Left, work.Top, work.Right - work.Left, work.Bottom - work.Top);
         return OverlayPlacement.DefaultFrame(slot, area, scale);
     }
+
+    public static bool IsOnAnyScreen(OverlayFrame frame)
+    {
+        var rect = new Native.RECT { Left = frame.X, Top = frame.Y, Right = frame.X + frame.Width, Bottom = frame.Y + frame.Height };
+        return Native.MonitorFromRect(ref rect, Native.MONITOR_DEFAULTTONULL) != 0;
+    }
 }

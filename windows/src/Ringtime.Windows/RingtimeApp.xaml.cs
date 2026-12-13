@@ -20,6 +20,7 @@ public partial class RingtimeApp : Application
     private SingleInstance? _instance;
     private DispatcherTimer? _clock;
     private TrayIcon? _tray;
+    private OverlayManager? _overlays;
     private bool _quitting;
 
     public static new RingtimeApp Current => (RingtimeApp)Application.Current;
@@ -79,7 +80,8 @@ public partial class RingtimeApp : Application
         AppWindows = new AppWindows(Store, () => _quitting);
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
-        _tray = new TrayIcon(Localizer, ShowMainWindow, Quit);
+        _overlays = new OverlayManager(Store);
+        _tray = new TrayIcon(Store, Localizer, ShowMainWindow, Quit);
         _instance.OnShowRequested(ShowMainWindow, Dispatcher);
 
         if (!e.Args.Contains(LaunchArguments.Background))

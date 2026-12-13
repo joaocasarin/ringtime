@@ -3,6 +3,7 @@ using System.Windows.Media.Imaging;
 using H.NotifyIcon;
 using Microsoft.Win32;
 using Ringtime.Localization;
+using Ringtime.Store;
 
 namespace Ringtime.Tray;
 
@@ -10,10 +11,14 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly TaskbarIcon _icon;
 
-    public TrayIcon(Localizer localizer, Action open, Action quit)
+    public TrayIcon(TimerStore store, Localizer localizer, Action open, Action quit)
     {
+        var editOverlays = new MenuItem { Header = localizer.Tr(L10n.EditOverlays), IsCheckable = true };
+        editOverlays.Click += (_, _) => store.EditMode = editOverlays.IsChecked;
         var menu = new ContextMenu();
+        menu.Opened += (_, _) => editOverlays.IsChecked = store.EditMode;
         menu.Items.Add(Item(localizer.Tr(L10n.OpenApp), open));
+        menu.Items.Add(editOverlays);
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(localizer.Tr(L10n.Quit), quit));
 
