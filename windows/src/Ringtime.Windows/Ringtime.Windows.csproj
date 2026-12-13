@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ringtime.Core\Ringtime.Core.csproj" />
     <PackageReference Include="H.NotifyIcon.Wpf" />
+    <InternalsVisibleTo Include="Ringtime.Windows.Tests" />
   </ItemGroup>
 
   <ItemGroup>

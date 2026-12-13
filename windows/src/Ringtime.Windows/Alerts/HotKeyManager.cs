@@ -34,6 +34,9 @@ internal sealed class HotKeyManager : IDisposable
 
     public event Action? EscapePressed;
 
+    /// <summary>The window WM_HOTKEY arrives at; tests post to it to press a shortcut.</summary>
+    public nint Handle => _source.Handle;
+
     /// <summary>Replaces the timer shortcuts and returns the ones Windows or another app already takes.</summary>
     public IReadOnlyList<ShortcutProblem> Register(ShortcutModifiers restart, ShortcutModifiers toggle)
     {
