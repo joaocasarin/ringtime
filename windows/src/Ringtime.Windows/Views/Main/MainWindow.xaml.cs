@@ -22,6 +22,8 @@ public partial class MainWindow : Window
         RingtimeApp.Current.Shortcuts.Changed += RefreshShortcutsHint;
         RefreshShortcutsHint();
         RefreshList();
+        // Read on every activation, since Task Manager can turn it off while Ringtime runs.
+        Activated += (_, _) => OpenAtLoginBox.IsChecked = RingtimeApp.Current.StartAtLogin.IsOn;
     }
 
     /// <summary>A null id adds a new timer.</summary>
@@ -43,6 +45,9 @@ public partial class MainWindow : Window
     }
 
     private void OnAddClick(object sender, RoutedEventArgs e) => OpenEditor(null);
+
+    private void OnOpenAtLoginClick(object sender, RoutedEventArgs e) =>
+        RingtimeApp.Current.StartAtLogin.Set(OpenAtLoginBox.IsChecked == true);
 
     private void RefreshList()
     {

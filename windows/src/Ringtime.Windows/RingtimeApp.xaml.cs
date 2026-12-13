@@ -40,6 +40,8 @@ public partial class RingtimeApp : Application
 
     public AppWindows AppWindows { get; private set; } = null!;
 
+    public StartAtLogin StartAtLogin { get; } = new();
+
     /// <summary>Set once Quit starts, so closing windows during shutdown really closes them.</summary>
     public bool Quitting { get; private set; }
 
@@ -101,6 +103,7 @@ public partial class RingtimeApp : Application
         Store.SaveFailed += () => Log.Error("Could not save timers.json");
         _clock = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) => Store.Tick(), Dispatcher);
 
+        StartAtLogin.UpdatePath();
         AppWindows = new AppWindows(Store, () => Quitting);
         StartHotKeys();
         MainWindow = new MainWindow();

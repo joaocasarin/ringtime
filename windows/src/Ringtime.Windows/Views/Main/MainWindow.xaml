@@ -41,12 +41,19 @@
         <main:NoticeBar DockPanel.Dock="Top" />
         <Separator DockPanel.Dock="Top" />
 
-        <TextBlock x:Name="ShortcutsHint"
-                   DockPanel.Dock="Bottom"
-                   Margin="14,10"
-                   FontSize="11"
-                   HorizontalAlignment="Right"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="14,8">
+            <CheckBox x:Name="OpenAtLoginBox"
+                      Content="{v:Tr OpenAtLogin}"
+                      VerticalAlignment="Center"
+                      Click="OnOpenAtLoginClick" />
+            <TextBlock x:Name="ShortcutsHint"
+                       Margin="12,0,0,0"
+                       FontSize="11"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </DockPanel>
         <Separator DockPanel.Dock="Bottom" />
 
         <Grid>
