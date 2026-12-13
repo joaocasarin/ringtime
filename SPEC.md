@@ -164,8 +164,8 @@ Windows: `%APPDATA%\Ringtime\timers.json` · Linux: `~/.config/Ringtime/timers.j
 ```
 
 `id` is written in upper case. `fireDate` is stored in whole seconds (the fraction is dropped).
-`symbol` is an SF Symbol name and `sound` a macOS sound name on every system: Windows shows the matching
-Segoe Fluent Icons glyph and plays a matching sound from `C:\Windows\Media`, so the file stays the same everywhere.
+`symbol` is an SF Symbol name and `sound` a macOS sound name on every system: Windows shows a matching glyph
+from Segoe Fluent Icons (or Segoe UI Symbol, where Fluent has none) and plays a matching sound from `C:\Windows\Media`, so the file stays the same everywhere.
 `frame` is in the system's screen coordinates, in whole numbers:
 
 - macOS: points, origin at the bottom-left corner of the main screen.

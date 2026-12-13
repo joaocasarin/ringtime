@@ -8,6 +8,7 @@
     "emptyState": "No timers yet",
     "addTimerButton": "Add timer",
     "openAtLogin": "Open at login",
+    "openAtWindowsSignIn": "Open when Windows starts",
     "shortcutsFooter": "{restart}1–9 restart · {toggle}1–9 on/off",
 
     "start": "Start",
@@ -64,6 +65,7 @@
     "settingsShortcutsNote": "Press these keys with the timer's number in the list (1–9).",
     "shortcutTakenByMacOS": "{keys} is used by macOS",
     "shortcutTakenByOtherApp": "{keys} is used by another app",
+    "shortcutTakenOnWindows": "{keys} is used by Windows or another app",
     "openKeyboardSettings": "Open Keyboard Shortcuts…",
     "shortcutsBlockedMessage": "Some shortcuts won't work: {keys}.",
     "shortcutsBlockedButton": "Change…"

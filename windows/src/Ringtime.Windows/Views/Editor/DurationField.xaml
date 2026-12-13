@@ -1,0 +1,27 @@
+<UserControl x:Class="Ringtime.Views.Editor.DurationField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Ringtime.Views">
+    <StackPanel Orientation="Horizontal">
+        <TextBox x:Name="MinutesBox"
+                 Width="96"
+                 MaxLength="5"
+                 VerticalContentAlignment="Center"
+                 PreviewTextInput="OnPreviewTextInput"
+                 TextChanged="OnTextChanged"
+                 GotKeyboardFocus="OnGotKeyboardFocus"
+                 PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+                 LostFocus="OnLostFocus" />
+        <TextBlock Margin="4,0,12,0" VerticalAlignment="Center" Text="{v:Tr MinutesUnit}" />
+        <TextBox x:Name="SecondsBox"
+                 Width="72"
+                 MaxLength="2"
+                 VerticalContentAlignment="Center"
+                 PreviewTextInput="OnPreviewTextInput"
+                 TextChanged="OnTextChanged"
+                 GotKeyboardFocus="OnGotKeyboardFocus"
+                 PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+                 LostFocus="OnLostFocus" />
+        <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" Text="{v:Tr SecondsUnit}" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,52 @@
+<UserControl x:Class="Ringtime.Views.Main.NoticeBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Ringtime.Views">
+    <StackPanel>
+        <Border x:Name="NotificationsNotice" Padding="14,8" Background="#1FFF9500" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Margin="10,0,0,0"
+                        Padding="8,2"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        Content="{v:Tr NotificationsOffButton}"
+                        Click="OnOpenSettings" />
+                <TextBlock DockPanel.Dock="Left"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="14"
+                           Foreground="#FF9500"
+                           Text="&#xE7ED;" />
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Text="{v:Tr NotificationsOffMessage}" />
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="ShortcutsNotice" Padding="14,8" Background="#1FFF9500" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Margin="10,0,0,0"
+                        Padding="8,2"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        Content="{v:Tr ShortcutsBlockedButton}"
+                        Click="OnOpenShortcutSettings" />
+                <TextBlock DockPanel.Dock="Left"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="14"
+                           Foreground="#FF9500"
+                           Text="&#xE7BA;" />
+                <TextBlock x:Name="ShortcutsText"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

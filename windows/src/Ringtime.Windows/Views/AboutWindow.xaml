@@ -1,0 +1,28 @@
+<Window x:Class="Ringtime.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Ringtime.Views"
+        Title="{v:Tr AboutMenu}"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize">
+    <StackPanel Margin="32,24" HorizontalAlignment="Center">
+        <Image Width="96"
+               Height="96"
+               HorizontalAlignment="Center"
+               Source="pack://application:,,,/Resources/app.ico" />
+        <TextBlock Text="Ringtime"
+                   Margin="0,12,0,0"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   HorizontalAlignment="Center" />
+        <TextBlock x:Name="VersionText"
+                   Margin="0,2,0,14"
+                   HorizontalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock HorizontalAlignment="Center">
+            <Run Text="{v:Tr AboutMadeBy}" />
+            <Run Text=" " />
+            <Hyperlink NavigateUri="https://casarin.dev" RequestNavigate="OnRequestNavigate">casarin.dev</Hyperlink>
+        </TextBlock>
+    </StackPanel>
+</Window>

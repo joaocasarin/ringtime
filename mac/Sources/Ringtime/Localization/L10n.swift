@@ -4,7 +4,7 @@
 enum L10n: String, CaseIterable {
     // Main window
     case mainTitle, editOverlays, addTimerHelp, editModeHint
-    case emptyState, addTimerButton, openAtLogin, shortcutsFooter
+    case emptyState, addTimerButton, openAtLogin, openAtWindowsSignIn, shortcutsFooter
 
     // Timer actions (list, menu bar, notification)
     case start, restart, stop, edit, moveUp, moveDown, remove
@@ -35,7 +35,7 @@ enum L10n: String, CaseIterable {
     // Settings
     case settingsLanguageLabel, settingsLanguageNote
     case settingsRestartShortcutLabel, settingsToggleShortcutLabel, settingsShortcutsNote
-    case shortcutTakenByMacOS, shortcutTakenByOtherApp, openKeyboardSettings
+    case shortcutTakenByMacOS, shortcutTakenByOtherApp, shortcutTakenOnWindows, openKeyboardSettings
 
     // Shortcut warning (main window)
     case shortcutsBlockedMessage, shortcutsBlockedButton

@@ -8,6 +8,7 @@
     "emptyState": "Nenhum temporizador ainda",
     "addTimerButton": "Adicionar temporizador",
     "openAtLogin": "Abrir ao iniciar o Mac",
+    "openAtWindowsSignIn": "Abrir ao iniciar o Windows",
     "shortcutsFooter": "{restart}1–9 reinicia · {toggle}1–9 liga/desliga",
 
     "start": "Iniciar",
@@ -64,6 +65,7 @@
     "settingsShortcutsNote": "Use estas teclas junto com o número do temporizador na lista (1–9).",
     "shortcutTakenByMacOS": "{keys} é usado pelo macOS",
     "shortcutTakenByOtherApp": "{keys} é usado por outro app",
+    "shortcutTakenOnWindows": "{keys} é usado pelo Windows ou por outro app",
     "openKeyboardSettings": "Abrir Atalhos de Teclado…",
     "shortcutsBlockedMessage": "Alguns atalhos não vão funcionar: {keys}.",
     "shortcutsBlockedButton": "Alterar…"

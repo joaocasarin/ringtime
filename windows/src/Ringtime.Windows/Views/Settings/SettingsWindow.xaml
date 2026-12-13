@@ -1,0 +1,59 @@
+<Window x:Class="Ringtime.Views.Settings.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Ringtime.Views"
+        Title="{v:Tr SettingsMenu}"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize">
+    <StackPanel Margin="20">
+        <TextBlock Text="{v:Tr SettingsLanguageLabel}" FontWeight="SemiBold" />
+        <ComboBox x:Name="LanguageBox"
+                  Margin="0,6,0,0"
+                  SelectionChanged="OnLanguageSelected" />
+        <TextBlock Margin="0,6,0,0"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   Text="{v:Tr SettingsLanguageNote}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <Separator Margin="0,16" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0"
+                       VerticalAlignment="Center"
+                       Text="{v:Tr SettingsRestartShortcutLabel}" />
+            <ComboBox x:Name="RestartBox"
+                      Grid.Row="0"
+                      Grid.Column="1"
+                      Width="180"
+                      Margin="0,4"
+                      DisplayMemberPath="Text"
+                      SelectionChanged="OnRestartSelected" />
+            <TextBlock Grid.Row="1"
+                       VerticalAlignment="Center"
+                       Text="{v:Tr SettingsToggleShortcutLabel}" />
+            <ComboBox x:Name="ToggleBox"
+                      Grid.Row="1"
+                      Grid.Column="1"
+                      Width="180"
+                      Margin="0,4"
+                      DisplayMemberPath="Text"
+                      SelectionChanged="OnToggleSelected" />
+        </Grid>
+        <TextBlock Margin="0,6,0,0"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   Text="{v:Tr SettingsShortcutsNote}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <StackPanel x:Name="ProblemsPanel" Margin="0,6,0,0" />
+    </StackPanel>
+</Window>

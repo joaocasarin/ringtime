@@ -26,6 +26,17 @@ public static class OverlayMetrics
     }
 
     /// <summary>
+    /// The frame after dragging the bottom-right corner. The mouse moves in physical pixels, the size is in
+    /// device-independent pixels, so the movement is divided by the screen's scale.
+    /// </summary>
+    public static OverlayFrame Resized(OverlayFrame start, int deltaX, int deltaY, double scale) =>
+        AllowedFrame(start with
+        {
+            Width = (int)Math.Round(start.Width + deltaX / scale, MidpointRounding.AwayFromZero),
+            Height = (int)Math.Round(start.Height + deltaY / scale, MidpointRounding.AwayFromZero),
+        });
+
+    /// <summary>
     /// Keeps the top-left corner in place; y grows down on Windows, so resizing extends right and down.
     /// </summary>
     public static OverlayFrame AllowedFrame(OverlayFrame frame)

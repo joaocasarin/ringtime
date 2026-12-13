@@ -203,6 +203,15 @@ public sealed class TimerStore : INotifyPropertyChanged
         TimersChanged();
     }
 
+    public void SetOpacity(Guid id, double opacity)
+    {
+        var value = Math.Clamp(opacity, TimerItem.MinOpacity, TimerItem.MaxOpacity);
+        if (Timer(id) is { } timer && timer.Opacity != value)
+        {
+            ReplaceTimer(id, current => current with { Opacity = value });
+        }
+    }
+
     public void SetFrame(Guid id, OverlayFrame frame)
     {
         var timer = Timer(id);
@@ -225,6 +234,8 @@ public sealed class TimerStore : INotifyPropertyChanged
             Draft = new EditorDraft(timer, IsNew: false);
         }
     }
+
+    public void CancelDraft() => Draft = null;
 
     /// <summary>
     /// A timer removed while its editor was open is not added back: the edit has nothing to save into.

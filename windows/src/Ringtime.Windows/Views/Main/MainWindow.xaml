@@ -1,7 +1,89 @@
 <Window x:Class="Ringtime.Views.Main.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Ringtime.Views"
+        xmlns:main="clr-namespace:Ringtime.Views.Main"
         Title="Ringtime"
-        Width="480"
-        Height="360">
+        Width="460"
+        Height="460"
+        MinHeight="360">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{v:Tr MainTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <ToggleButton Grid.Column="1"
+                              Content="{v:Tr EditOverlays}"
+                              Padding="10,4"
+                              Margin="0,0,6,0"
+                              VerticalAlignment="Stretch"
+                              IsChecked="{Binding EditMode, Mode=TwoWay}" />
+                <!-- Stretched to the row, which the toggle's text sets, so both buttons are the same height. -->
+                <Button Grid.Column="2"
+                        Width="36"
+                        Padding="0"
+                        MinWidth="0"
+                        MinHeight="0"
+                        VerticalAlignment="Stretch"
+                        ToolTip="{v:Tr AddTimerHelp}"
+                        Click="OnAddClick">
+                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE710;" />
+                </Button>
+            </Grid>
+            <TextBlock x:Name="EditHint"
+                       Text="{v:Tr EditModeHint}"
+                       Margin="0,8,0,0"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Visibility="Collapsed" />
+        </StackPanel>
+
+        <main:NoticeBar DockPanel.Dock="Top" />
+        <Separator DockPanel.Dock="Top" />
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="14,8">
+            <CheckBox x:Name="OpenAtLoginBox"
+                      Content="{v:Tr OpenAtWindowsSignIn}"
+                      VerticalAlignment="Center"
+                      Click="OnOpenAtLoginClick" />
+            <TextBlock x:Name="ShortcutsHint"
+                       Margin="12,0,0,0"
+                       FontSize="11"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </DockPanel>
+        <Separator DockPanel.Dock="Bottom" />
+
+        <Grid>
+            <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="TimerPanel" Margin="12,12,12,4" />
+            </ScrollViewer>
+
+            <StackPanel x:Name="EmptyState"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <TextBlock FontFamily="Segoe Fluent Icons"
+                           FontSize="34"
+                           Text="&#xE916;"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{v:Tr EmptyState}"
+                           Margin="0,8,0,8"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Button Content="{v:Tr AddTimerButton}"
+                        Padding="12,4"
+                        HorizontalAlignment="Center"
+                        Click="OnAddClick" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
 </Window>

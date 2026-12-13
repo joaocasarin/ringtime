@@ -333,6 +333,35 @@ public sealed class TimerStoreTests
     }
 
     [Fact]
+    public void OpacityStaysWithinLimitsAndKeepsCountdown()
+    {
+        using var folder = new TemporaryFolder();
+        var store = CreateStore(folder, new FakeTimeProvider(Start), [Timer("Tea")]);
+        var id = store.Timers[0].Id;
+        store.Restart(id);
+        var fireDate = store.Timers[0].FireDate;
+
+        store.SetOpacity(id, 0.01);
+        Assert.Equal(TimerItem.MinOpacity, store.Timers[0].Opacity);
+        store.SetOpacity(id, 2);
+        Assert.Equal(TimerItem.MaxOpacity, store.Timers[0].Opacity);
+        Assert.Equal(fireDate, store.Timers[0].FireDate);
+    }
+
+    [Fact]
+    public void CancelingEditorChangesNothing()
+    {
+        using var folder = new TemporaryFolder();
+        var store = CreateStore(folder, new FakeTimeProvider(Start), [Timer("Tea")]);
+        store.BeginNew("Rice");
+
+        store.CancelDraft();
+
+        Assert.Equal(["Tea"], store.Timers.Select(timer => timer.Name));
+        Assert.Null(store.Draft);
+    }
+
+    [Fact]
     public void SavingEditKeepsRunningCountdownAndOverlayPosition()
     {
         using var folder = new TemporaryFolder();
