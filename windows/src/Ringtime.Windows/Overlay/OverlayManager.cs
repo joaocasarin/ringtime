@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Ringtime.Localization;
 using Ringtime.Models;
 using Ringtime.Store;
 
@@ -8,13 +9,18 @@ namespace Ringtime.Overlay;
 internal sealed class OverlayManager
 {
     private readonly TimerStore _store;
+    private readonly ShortcutSettings _shortcuts;
+    private readonly Localizer _localizer;
     private readonly Dictionary<Guid, OverlayWindow> _windows = [];
 
-    public OverlayManager(TimerStore store)
+    public OverlayManager(TimerStore store, ShortcutSettings shortcuts, Localizer localizer)
     {
         _store = store;
+        _shortcuts = shortcuts;
+        _localizer = localizer;
         store.Changed += Sync;
         store.PropertyChanged += OnStoreChanged;
+        shortcuts.Changed += Sync;
         Sync();
     }
 
@@ -32,13 +38,25 @@ internal sealed class OverlayManager
             var frame = FrameOnScreen(timer, index);
             if (!_windows.TryGetValue(timer.Id, out var window))
             {
+                var id = timer.Id;
                 window = new OverlayWindow(frame);
-                _windows[timer.Id] = window;
+                window.FrameChosen += chosen => _store.SetFrame(id, chosen);
+                _windows[id] = window;
             }
 
-            window.SetFrame(frame);
-            window.SetClickThrough(!_store.EditMode);
-            window.Render(timer, _store.Now, _store.EditMode);
+            // Edit mode goes first: turning it off drops a drag under way, whose frame is then put back.
+            window.SetEditMode(_store.EditMode);
+            if (!window.IsDragging)
+            {
+                window.SetFrame(frame);
+            }
+
+            window.Render(timer, _store.Now);
+            if (_store.EditMode)
+            {
+                window.RenderShortcuts(index, _shortcuts, _localizer);
+            }
+
             if (_store.EditMode || timer.IsRunning)
             {
                 window.Show();
@@ -61,7 +79,7 @@ internal sealed class OverlayManager
         {
             if (_windows.TryGetValue(timer.Id, out var window) && window.IsVisible)
             {
-                window.Render(timer, _store.Now, _store.EditMode);
+                window.Render(timer, _store.Now);
             }
         }
     }

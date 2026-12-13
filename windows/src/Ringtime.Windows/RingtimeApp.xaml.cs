@@ -80,7 +80,7 @@ public partial class RingtimeApp : Application
         AppWindows = new AppWindows(Store, () => _quitting);
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
-        _overlays = new OverlayManager(Store);
+        _overlays = new OverlayManager(Store, Shortcuts, Localizer);
         _tray = new TrayIcon(Store, Localizer, ShowMainWindow, Quit);
         _instance.OnShowRequested(ShowMainWindow, Dispatcher);
 
