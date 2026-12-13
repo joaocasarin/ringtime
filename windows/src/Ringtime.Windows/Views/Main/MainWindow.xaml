@@ -48,7 +48,7 @@
 
         <DockPanel DockPanel.Dock="Bottom" Margin="14,8">
             <CheckBox x:Name="OpenAtLoginBox"
-                      Content="{v:Tr OpenAtLogin}"
+                      Content="{v:Tr OpenAtWindowsSignIn}"
                       VerticalAlignment="Center"
                       Click="OnOpenAtLoginClick" />
             <TextBlock x:Name="ShortcutsHint"

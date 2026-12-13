@@ -4,7 +4,7 @@
 enum L10n: String, CaseIterable {
     // Main window
     case mainTitle, editOverlays, addTimerHelp, editModeHint
-    case emptyState, addTimerButton, openAtLogin, shortcutsFooter
+    case emptyState, addTimerButton, openAtLogin, openAtWindowsSignIn, shortcutsFooter
 
     // Timer actions (list, menu bar, notification)
     case start, restart, stop, edit, moveUp, moveDown, remove

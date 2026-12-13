@@ -8,7 +8,7 @@ public enum L10n
 {
     // Main window
     MainTitle, EditOverlays, AddTimerHelp, EditModeHint,
-    EmptyState, AddTimerButton, OpenAtLogin, ShortcutsFooter,
+    EmptyState, AddTimerButton, OpenAtLogin, OpenAtWindowsSignIn, ShortcutsFooter,
 
     // Timer actions (list, tray menu, notification)
     Start, Restart, Stop, Edit, MoveUp, MoveDown, Remove,

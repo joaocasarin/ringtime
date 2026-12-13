@@ -8,6 +8,7 @@
     "emptyState": "Nenhum temporizador ainda",
     "addTimerButton": "Adicionar temporizador",
     "openAtLogin": "Abrir ao iniciar o Mac",
+    "openAtWindowsSignIn": "Abrir ao iniciar o Windows",
     "shortcutsFooter": "{restart}1–9 reinicia · {toggle}1–9 liga/desliga",
 
     "start": "Iniciar",

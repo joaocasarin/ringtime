@@ -8,6 +8,7 @@
     "emptyState": "No timers yet",
     "addTimerButton": "Add timer",
     "openAtLogin": "Open at login",
+    "openAtWindowsSignIn": "Open when Windows starts",
     "shortcutsFooter": "{restart}1–9 restart · {toggle}1–9 on/off",
 
     "start": "Start",
