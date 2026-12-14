@@ -14,7 +14,7 @@
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="BorderBrush" Value="{StaticResource RingtimeOutlineBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource RingtimeOutlineBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -52,14 +52,14 @@
 
                 <Button x:Name="RestartButton"
                         Grid.Column="3"
-                        Style="{StaticResource GlyphButton}"
+                        Style="{DynamicResource GlyphButton}"
                         Click="OnRestart">
                     <TextBlock x:Name="RestartGlyph" FontFamily="Segoe Fluent Icons" FontSize="14" />
                 </Button>
 
                 <Button x:Name="StopButton"
                         Grid.Column="4"
-                        Style="{StaticResource GlyphButton}"
+                        Style="{DynamicResource GlyphButton}"
                         ToolTip="{v:Tr Stop}"
                         Click="OnStop">
                     <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE71A;" />
@@ -67,7 +67,7 @@
 
                 <Button x:Name="MenuButton"
                         Grid.Column="5"
-                        Style="{StaticResource GlyphButton}"
+                        Style="{DynamicResource GlyphButton}"
                         Click="OnMenu">
                     <!-- The icon font is set on the glyph only: set on the button, the menu would inherit it. -->
                     <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE712;" />

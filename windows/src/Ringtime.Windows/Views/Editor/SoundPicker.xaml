@@ -5,7 +5,7 @@
     <DockPanel>
         <Button DockPanel.Dock="Right"
                 Margin="6,0,0,0"
-                Style="{StaticResource GlyphButton}"
+                Style="{DynamicResource GlyphButton}"
                 ToolTip="{v:Tr PreviewSoundHelp}"
                 Click="OnPreview">
             <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE767;" />

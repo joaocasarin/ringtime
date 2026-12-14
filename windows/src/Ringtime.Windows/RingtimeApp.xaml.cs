@@ -104,6 +104,7 @@ public partial class RingtimeApp : Application
         _clock = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) => Store.Tick(), Dispatcher);
 
         StartAtLogin.UpdatePath();
+        AppPalette.Apply(this);
         AppWindows = new AppWindows(Store, () => Quitting);
         StartHotKeys();
         MainWindow = new MainWindow();
