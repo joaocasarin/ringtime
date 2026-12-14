@@ -9,10 +9,10 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 | Part | State |
 |---|---|
 | macOS app (`mac/`) | **Done**: everything in this file, except where marked otherwise. Tested on every push to `main` and every pull request that changes `mac/`; see "Tests" in `README.md`. |
-| Windows app (`windows/`) | **In progress.** Windows 11, x64 and Arm64. The decisions it needs are in this file, marked Windows. |
+| Windows app (`windows/`) | **Done**: everything in this file, except where marked otherwise. Windows 11, x64 and Arm64. Tested on every push to `main` and every pull request that changes `windows/` or `shared/`; see "Tests" in `README.md`. Before its first full release it still gets a hand check on a PC with several screens at different scales, with the game in front. |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
-| Distribution | **Mac: in use.** Through GitHub releases: a .dmg with a universal app (Apple silicon and Intel), not notarized. Published from GitHub Actions; see "Publishing a release" in `README.md`. |
+| Distribution | Through GitHub releases, published from GitHub Actions; see "Publishing a release" in `README.md`. **Mac: in use.** A .dmg with a universal app (Apple silicon and Intel), not notarized. **Windows: pre-releases.** One installer for x64 and Arm64, per user (no administrator needed), not signed. |
 
 Every app runs the cases in `shared/test-cases/` (time text, countdown, overlay sizes and placement, the timers file,
 sequences of timer actions), so they behave the same.
@@ -33,8 +33,9 @@ Decided on purpose. These are not bugs or missing features:
 - Changing the language restarts the app.
 - Windows: overlays don't show over a game in exclusive full screen. The game must run in a window or a borderless window.
 - Windows: opening Ringtime while it is already running only brings the running one's window forward.
-- The parts of the Mac app that only hand work to macOS (app startup, relaunch, playing sounds, posting notifications,
+- The parts of each app that only hand work to the system (app startup, relaunch, playing sounds, posting notifications,
   opening windows, receiving a real key press) have no automated tests; they are checked by hand.
+  On Windows that also covers loading the windows' XAML and dragging an overlay with a real mouse.
 
 ## Concepts
 
@@ -92,6 +93,9 @@ Editor values: minutes 0–99 999, seconds 0–59; opacity 15–100 % (default 8
 - If notifications are turned off for Ringtime, the main window shows a warning with a button to the system settings.
 - Windows: the buttons work while Ringtime runs (it keeps running in the tray). Quitting removes its notifications,
   so no button is left that can't act.
+- Windows: a notification only shows for an app with a Start menu shortcut that carries its app id (`dev.casarin.ringtime`).
+  The installer makes it, and Ringtime makes or fixes it at startup too, so a copy run without installing works as well.
+- Windows: the notification itself is silent. Ringtime plays the timer's sound, so it plays once, and also when notifications are off.
 
 ## Global shortcuts
 
@@ -128,6 +132,9 @@ Plus **Esc** while in edit mode (see Overlay).
 - Window: timer list, add, edit, remove, reorder, toggle edit mode, open at login, warnings (notifications off, shortcuts taken).
 - Closing the last app window (main or Settings) does not quit the app: it stays in the menu bar / tray and edit mode turns off.
   Closing a menu, an overlay or the About panel doesn't count.
+- Windows: clicking the tray icon opens the main window.
+- Open at login, Windows: Ringtime starts in the tray, without its window. When the entry was turned off in
+  Startup apps (Task Manager or Settings), the box shows it off; turning it on in Ringtime turns that back on too.
 - Tray menu: Open, each timer (titled like `⇧⌘1  Ring — 6:00`: Start/Restart, Stop, Edit, Remove), Add timer, Edit overlays,
   Settings, About, Quit.
 
@@ -146,6 +153,9 @@ Plus **Esc** while in edit mode (see Overlay).
 
 macOS: `~/Library/Application Support/Ringtime/timers.json`
 Windows: `%APPDATA%\Ringtime\timers.json` · Linux: `~/.config/Ringtime/timers.json`
+
+Settings (language, shortcut modifiers) are kept apart from the timers: in the app's preferences on macOS, and in
+`settings.json` next to `timers.json` on Windows.
 
 ```json
 [

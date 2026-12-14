@@ -10,11 +10,11 @@ Made by [casarin.dev](https://casarin.dev).
 
 | | |
 |---|---|
-| Platforms | macOS 14 Sonoma or later. Windows and Linux are planned; [SPEC.md](SPEC.md) has the shared behavior and the status of each version. |
-| Built with | Xcode 27.2, Swift 6.4 (Swift 6 language mode), SwiftUI + AppKit |
+| Platforms | macOS 14 Sonoma or later. Windows 11, on x64 or Arm64. Linux is planned; [SPEC.md](SPEC.md) has the shared behavior and the status of each version. |
+| Built with | Mac: Xcode 27.2, Swift 6.4 (Swift 6 language mode), SwiftUI + AppKit. Windows: .NET 10, C# 14, WPF with the Fluent theme. |
 | Languages | English (US), Português (Brasil) |
 
-## Install
+## Install on a Mac
 
 1. Download `Ringtime-<version>.dmg` from the newest Mac release on the [releases page](https://github.com/joaocasarin/ringtime/releases) and open it.
 2. In the window that opens, drag **Ringtime** onto **Applications**. Then open Ringtime from your Applications folder.
@@ -26,6 +26,17 @@ Made by [casarin.dev](https://casarin.dev).
 Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
 The steps below use the English names; on a Mac set to Portuguese, Ringtime shows them in Portuguese.
 
+## Install on Windows
+
+1. Download `Ringtime-Setup-<version>.exe` from the newest Windows release on the [releases page](https://github.com/joaocasarin/ringtime/releases) and open it.
+2. Windows may show "Windows protected your PC", because the installer isn't signed. Click **More info**, then **Run anyway**.
+3. Follow the installer. Tick **Open when Windows starts** to have Ringtime ready in the tray after every sign-in.
+
+Requires Windows 11, on x64 or Arm64: the same installer picks the right build. It installs for your user only and
+doesn't ask for an administrator. Uninstall it from **Settings › Apps › Installed apps**.
+
+Run the game in a window or a borderless window: overlays can't show over a game in exclusive full screen.
+
 ## Getting started
 
 1. Click **+** (or **Add timer**) and fill in:
@@ -34,24 +45,26 @@ The steps below use the English names; on a Mac set to Portuguese, Ringtime show
    - A name, an icon and a sound. **Opacity** sets how see-through the overlay is.
 2. Click **Edit overlays**. Drag each timer's overlay to where you want it over the game,
    and resize it from its bottom-right corner. Press **Esc** when you're done.
-3. In the game, press **⇧⌘1** to start the first timer in the list (⇧⌘2 for the second, and so on).
-   Press it again to restart it from the full time; press **⌃⌘1** to stop it.
+3. In the game, press **⇧⌘1** on a Mac or **Ctrl+Shift+1** on Windows to start the first timer in the list
+   (2 for the second, and so on). Press it again to restart it from the full time; press **⌃⌘1** or **Ctrl+Shift+Alt+1** to stop it.
 4. When it hits zero, a sound plays, the overlay's border blinks red and a notification offers **Restart** or **Stop**.
 
-You can close the main window: Ringtime keeps running in the menu bar, where its icon gives you every timer,
-**Edit overlays**, **Settings…** and **Quit**. To have it ready every time, turn on **Open at login** at the bottom of the main window.
+You can close the main window: Ringtime keeps running in the menu bar (Mac) or the tray (Windows), where its icon gives
+you every timer, **Edit overlays**, **Settings…** and **Quit**. To have it ready every time, turn on **Open at login**
+(Mac) or **Open when Windows starts** at the bottom of the main window.
 
 ## Shortcuts
 
-| Shortcut | What it does |
-|---|---|
-| ⇧⌘1 … ⇧⌘9 | Restart timer 1…9 from the full time |
-| ⌃⌘1 … ⌃⌘9 | Stop timer 1…9, or start it again if it is stopped |
-| Esc (edit mode) | Keep the overlay changes and leave edit mode, even with the game in front |
+| Mac | Windows | What it does |
+|---|---|---|
+| ⇧⌘1 … ⇧⌘9 | Ctrl+Shift+1 … 9 | Restart timer 1…9 from the full time |
+| ⌃⌘1 … ⌃⌘9 | Ctrl+Shift+Alt+1 … 9 | Stop timer 1…9, or start it again if it is stopped |
+| Esc (edit mode) | Esc (edit mode) | Keep the overlay changes and leave edit mode, even with the game in front |
 
-Other modifier keys can be picked in Settings. ⇧⌘3, ⇧⌘4 and ⇧⌘5 are also the macOS screenshot shortcuts,
+Other modifier keys can be picked in Settings. On a Mac, ⇧⌘3, ⇧⌘4 and ⇧⌘5 are also the screenshot shortcuts,
 which macOS handles first: to use them for timers 3–5, turn them off in
 System Settings › Keyboard › Keyboard Shortcuts › Screenshots.
+On Windows, a shortcut another app already holds can't reach Ringtime: the main window lists those, and Settings explains each one.
 
 Overlays can't be resized past limits that keep the time readable and the overlay off most of the screen.
 Changing the language restarts Ringtime; timers keep running.
@@ -63,30 +76,49 @@ ringtime/
 ├── SPEC.md               behavior shared by every platform, and what is done or planned
 ├── .github/workflows/    Tests and releases for each platform (see Publishing a release)
 ├── assets/icons/         icon sources and ready-made icons for every platform (see its README)
-├── shared/localization/  one JSON file per language: all user-facing text, for every platform
-└── mac/
-    ├── Sources/Ringtime/
-    │   ├── App/          startup, windows, relaunch, Esc in edit mode
-    │   ├── Models/       timer data, overlay frame, shortcut modifiers, icon and sound choices
-    │   ├── Store/        TimerStore (state and actions), the timers file, settings, overlay placement
-    │   ├── Overlay/      overlay windows, dragging and resizing, size limits
-    │   ├── Alerts/       notifications and global shortcuts
-    │   ├── Localization/ text keys, language files, tr()
-    │   ├── Views/        main window, editor, menu bar, settings
-    │   └── Support/      formatting, sounds, logging
-    ├── RingtimeTests/
-    ├── Resources/
-    │   └── en.lproj, pt-BR.lproj  needed for macOS to draw its own menus (Hide, Quit…) in that language
-    ├── scripts/
-    │   ├── check-l10n.py       build step that fails if a language file misses a key
-    │   └── test-summary.py     results and coverage shown on each GitHub Actions run
-    └── build.sh          universal Release build; with a version, also the release .dmg
+├── shared/
+│   ├── localization/     one JSON file per language: all user-facing text, for every platform
+│   └── test-cases/       cases every app runs, so they behave the same
+├── mac/
+│   ├── Sources/Ringtime/
+│   │   ├── App/          startup, windows, relaunch, Esc in edit mode
+│   │   ├── Models/       timer data, overlay frame, shortcut modifiers, icon and sound choices
+│   │   ├── Store/        TimerStore (state and actions), the timers file, settings, overlay placement
+│   │   ├── Overlay/      overlay windows, dragging and resizing, size limits
+│   │   ├── Alerts/       notifications and global shortcuts
+│   │   ├── Localization/ text keys, language files, tr()
+│   │   ├── Views/        main window, editor, menu bar, settings
+│   │   └── Support/      formatting, sounds, logging
+│   ├── RingtimeTests/
+│   ├── Resources/
+│   │   └── en.lproj, pt-BR.lproj  needed for macOS to draw its own menus (Hide, Quit…) in that language
+│   ├── scripts/
+│   │   ├── check-l10n.py       build step that fails if a language file misses a key
+│   │   └── test-summary.py     results and coverage shown on each GitHub Actions run
+│   └── build.sh          universal Release build; with a version, also the release .dmg
+└── windows/
+    ├── src/
+    │   ├── Ringtime.Core/      everything that doesn't need Windows: TimerStore, the timers and settings
+    │   │                       files, overlay sizes and placement, text keys. Builds and tests on any system.
+    │   └── Ringtime.Windows/   the WPF app
+    │       ├── App/            single instance, relaunch, open at sign-in, Esc in edit mode
+    │       ├── Overlay/        overlay windows, dragging and resizing
+    │       ├── Alerts/         notifications, the Start menu shortcut they need, global shortcuts
+    │       ├── Tray/           tray icon and menu
+    │       ├── Views/          main window, editor, settings, about, hover colors
+    │       └── Support/        icons, sounds, logging, Win32 calls
+    ├── tests/
+    │   ├── Ringtime.Core.Tests/     also runs the cases in shared/test-cases/
+    │   └── Ringtime.Windows.Tests/  only runs on Windows
+    ├── installer/Ringtime.iss       Inno Setup script for the installer
+    ├── scripts/test-summary.py      results and coverage shown on each GitHub Actions run
+    └── build.ps1         Release build for x64 and Arm64; with a version, also the installer
 ```
 
-Views call `TimerStore` directly; there are no other layers.
+On both, views call `TimerStore` directly; there are no other layers.
 
-Your timers live in `~/Library/Application Support/Ringtime/timers.json`, outside the project,
-so every build uses the same timers.
+Your timers live outside the project, so every build uses the same timers:
+`~/Library/Application Support/Ringtime/timers.json` on a Mac, `%APPDATA%\Ringtime\timers.json` on Windows.
 
 ## Running from Xcode
 
@@ -96,9 +128,22 @@ Open `mac/Ringtime.xcodeproj` and press ⌘R. No Apple developer account is need
 - Changing the language restarts the app, and the new instance is no longer attached to Xcode. Press ⌘R again to debug it.
 - Logs are under the subsystem `dev.casarin.ringtime`, in Xcode's console or in Console.app.
 
+## Running on Windows
+
+Needs the .NET 10 SDK. In `windows/`:
+```powershell
+dotnet run --project src/Ringtime.Windows
+```
+
+- Only one Ringtime runs at a time: with an installed one open, the new one only brings it forward. Quit it from the tray first.
+- The log is `%LOCALAPPDATA%\Ringtime\ringtime.log`. A crash while the app is still loading happens before the log starts:
+  find it in Event Viewer › Windows Logs › Application, as a ".NET Runtime" error.
+
+The app also builds on a Mac (`dotnet build` in `windows/`), to check that it compiles; it only runs on Windows.
+
 ## Tests
 
-⌘U in Xcode, or:
+**Mac**: ⌘U in Xcode, or:
 ```bash
 cd mac && xcodebuild test -project Ringtime.xcodeproj -scheme Ringtime -destination "platform=macOS"
 ```
@@ -116,6 +161,23 @@ posting notifications, opening windows, a real key press). They are checked by h
 With Xcode open on the same project, `xcodebuild` has occasionally kept running after the tests passed.
 Stop it with ⌃C; the results printed above are valid.
 
+**Windows**: in `windows/`, on Windows:
+```powershell
+dotnet test --solution Ringtime.slnx
+```
+
+On a Mac or Linux only the core tests can run, and the project has to be named:
+```bash
+cd windows && dotnet test --project tests/Ringtime.Core.Tests
+```
+
+The tests never touch your real timers or settings: they use temporary folders, and the open-at-sign-in tests
+write under a test name in the registry and remove it afterwards. Some register real global shortcuts for a moment;
+if another app holds one of those, the matching test fails.
+
+Not covered on purpose: the parts that only hand work to Windows (loading the windows' XAML, startup, relaunch,
+playing sounds, posting notifications, a real key press, dragging with a real mouse). They are checked by hand.
+
 ## Publishing a release
 
 Mac and Windows are released apart, each with its own version and tags (`mac-v0.3.0`, `windows-v0.1.0`; the older
@@ -129,20 +191,28 @@ the projects keep `0.1.0`.
 
 **Mac tests** runs by itself on every push to `main` and every pull request that touches `mac/`.
 When tests fail, the run keeps the `.xcresult` for 7 days; open it in Xcode to see what failed.
+**Windows tests** does the same for `windows/` and `shared/`, on an x64 and an Arm64 Windows machine, plus the core
+tests on Linux.
 
-Both run on GitHub's `xcode-27` machines with Xcode 27.2. Only the Apple Silicon half of the app is ever tested there:
+Both Mac workflows run on GitHub's `xcode-27` machines with Xcode 27.2. Only the Apple Silicon half of the app is ever tested there:
 no GitHub-hosted Intel machine has Xcode 27.
 
 `cd mac && ./build.sh 0.2.0` builds the same .dmg locally, in `mac/build/`. Without a version it only builds the app.
+On Windows, `.\build.ps1 0.2.0` in `windows/` builds the installer in `windows/artifacts/`; it needs
+[Inno Setup 7](https://jrsoftware.org/isinfo.php). Without a version it only builds the app, in `windows/artifacts/publish/`.
 
-The app isn't notarized (that needs a paid Apple Developer membership), so anyone who downloads it has to allow it once:
+The Mac app isn't notarized (that needs a paid Apple Developer membership), so anyone who downloads it has to allow it once:
 open it, then System Settings › Privacy & Security › **Open Anyway**. The Hardened Runtime that notarization needs is already on.
+The Windows installer isn't signed either, so SmartScreen warns about it until it is clicked through with **More info › Run anyway**.
 
 ## Troubleshooting
 
 **Sound and blinking work, but no notification appears.** Notifications are off for Ringtime, and the main
 window shows an orange notice with a button to turn them on. After "Don't Allow" macOS never asks again, so
 System Settings › Notifications › Ringtime is the only way back. A Focus mode can also hide them.
+On Windows, turn them on in **Settings › System › Notifications**; Do not disturb can also hide them.
+
+**On Windows, the overlays don't show over the game.** The game is in exclusive full screen. Switch it to a window or a borderless window.
 
 **The build fails with "missing key" or "add it to … xcfilelist".** A language file is missing a text,
 or a new language file isn't listed. See below.
@@ -152,8 +222,11 @@ or a new language file isn't listed. See below.
 All user-facing text is in `shared/localization/<language>.json`; code only uses keys, as in `tr(.mainTitle)`.
 
 **New text**
-1. Add a case to `enum L10n` (`Localization/L10n.swift`).
+1. Add a case to `enum L10n` (`mac/Sources/Ringtime/Localization/L10n.swift`) and to `enum L10n`
+   (`windows/src/Ringtime.Core/Localization/L10n.cs`).
 2. Add the key to **every** JSON file. `{name}` in a text is filled by `tr(.key, ["name": value])`.
+
+A text only one platform shows still goes in both enums and every JSON file, so the files stay the same for all.
 
 **New language** (example: Spanish)
 1. Copy `en-US.json` to `es-ES.json`, set `"code": "es-ES"` and `"name": "Español (España)"`, and translate it.
@@ -161,8 +234,13 @@ All user-facing text is in `shared/localization/<language>.json`; code only uses
 3. List the file in `scripts/localization-files.xcfilelist`: the build step can only read listed files.
 4. Add `<string>es</string>` to `CFBundleLocalizations` in `Resources/Info.plist`, and create
    `Resources/es.lproj/InfoPlist.strings`, ticking Spanish in its File inspector › Localization.
+5. On Windows, add the language to `AppLanguage.All` (`windows/src/Ringtime.Core/Localization/AppLanguage.cs`).
+   The JSON files are built into the app, so nothing else needs listing. For the installer's own pages, add the
+   language to `[Languages]` and `[CustomMessages]` in `windows/installer/Ringtime.iss`.
 
 ## Project settings worth knowing
+
+**Mac**
 
 | Setting | Value | Why |
 |---|---|---|
@@ -172,3 +250,13 @@ All user-facing text is in `shared/localization/<language>.json`; code only uses
 | Info.plist | Generated | Xcode builds it from build settings; `Resources/Info.plist` only adds `CFBundleLocalizations`. |
 | User script sandboxing | On | The localization build step may only read files listed in `scripts/localization-files.xcfilelist`. |
 | Signing | Sign to Run Locally | Builds and runs without a developer account. |
+
+**Windows** (`windows/Directory.Build.props` and the app's `.csproj`)
+
+| Setting | Value | Why |
+|---|---|---|
+| Warnings | Errors | A warning fails the build, here and in CI. |
+| `EnableWindowsTargeting` | On | Lets the WPF app build on a Mac or Linux, to check that it compiles. |
+| Target | `net10.0-windows10.0.19041.0` | The Windows notification API needs a Windows 10 SDK target. |
+| Publishing | Self-contained | Players don't have to install .NET. |
+| Installer | Per user | Installs without an administrator, under the user's own Programs folder. |
