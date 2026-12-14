@@ -29,7 +29,8 @@
   <ItemGroup>
     <Resource Include="..\..\..\assets\icons\windows\tray\ringtime-white.ico" Link="Resources\tray-white.ico" />
     <Resource Include="..\..\..\assets\icons\windows\tray\ringtime-black.ico" Link="Resources\tray-black.ico" />
-    <Resource Include="..\..\..\assets\icons\windows\Ringtime.ico" Link="Resources\app.ico" />
+    <!-- A PNG, because an Image shows an .ico's first and smallest size, stretched. 256 px stays sharp at 250 % scaling. -->
+    <Resource Include="..\..\..\assets\icons\png\ringtime-256.png" Link="Resources\app.png" />
   </ItemGroup>
 
 </Project>

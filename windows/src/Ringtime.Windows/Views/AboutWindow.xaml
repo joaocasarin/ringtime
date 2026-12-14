@@ -9,7 +9,7 @@
         <Image Width="96"
                Height="96"
                HorizontalAlignment="Center"
-               Source="pack://application:,,,/Resources/app.ico" />
+               Source="pack://application:,,,/Resources/app.png" />
         <TextBlock Text="Ringtime"
                    Margin="0,12,0,0"
                    FontSize="20"
@@ -21,7 +21,6 @@
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         <TextBlock HorizontalAlignment="Center">
             <Run Text="{v:Tr AboutMadeBy}" />
-            <Run Text=" " />
             <Hyperlink NavigateUri="https://casarin.dev" RequestNavigate="OnRequestNavigate">casarin.dev</Hyperlink>
         </TextBlock>
     </StackPanel>
