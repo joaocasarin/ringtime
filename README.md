@@ -13,6 +13,7 @@ Made by [casarin.dev](https://casarin.dev).
 | Platforms | macOS 14 Sonoma or later. Windows 11, on x64 or Arm64. Linux is planned; [SPEC.md](SPEC.md) has the shared behavior and the status of each version. |
 | Built with | Mac: Xcode 27.2, Swift 6.4 (Swift 6 language mode), SwiftUI + AppKit. Windows: .NET 10, C# 14, WPF with the Fluent theme. |
 | Languages | English (US), Português (Brasil) |
+| License | [MIT](LICENSE) |
 
 ## Install on a Mac
 
@@ -29,7 +30,8 @@ The steps below use the English names; on a Mac set to Portuguese, Ringtime show
 ## Install on Windows
 
 1. Download `Ringtime-Setup-<version>.exe` from the newest Windows release on the [releases page](https://github.com/joaocasarin/ringtime/releases) and open it.
-2. Windows may show "Windows protected your PC", because the installer isn't signed. Click **More info**, then **Run anyway**.
+2. Windows may show "Windows protected your PC", because the installer isn't signed yet (see [Code signing policy](#code-signing-policy)).
+   Click **More info**, then **Run anyway**.
 3. Follow the installer. Tick **Open when Windows starts** to have Ringtime ready in the tray after every sign-in.
 
 Requires Windows 11, on x64 or Arm64: the same installer picks the right build. It installs for your user only and
@@ -205,6 +207,21 @@ The Mac app isn't notarized (that needs a paid Apple Developer membership), so a
 open it, then System Settings › Privacy & Security › **Open Anyway**. The Hardened Runtime that notarization needs is already on.
 The Windows installer isn't signed either, so SmartScreen warns about it until it is clicked through with **More info › Run anyway**.
 
+## Code signing policy
+
+Signing of the Windows releases is waiting for SignPath Foundation to accept the project; until then the installer
+is unsigned. Once accepted:
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Only files built by the **Windows release** workflow in this repository, from `main`, are signed: Ringtime's own
+  programs and the installer. Nothing built on a personal computer is signed.
+- Committers and reviewers: [joaocasarin](https://github.com/joaocasarin)
+- Approvers: [joaocasarin](https://github.com/joaocasarin). Every signed release is approved by hand.
+
+**Privacy**: This program will not transfer any information to other networked systems unless specifically requested
+by the user or the person installing or operating it.
+
 ## Troubleshooting
 
 **Sound and blinking work, but no notification appears.** Notifications are off for Ringtime, and the main
@@ -237,6 +254,10 @@ A text only one platform shows still goes in both enums and every JSON file, so 
 5. On Windows, add the language to `AppLanguage.All` (`windows/src/Ringtime.Core/Localization/AppLanguage.cs`).
    The JSON files are built into the app, so nothing else needs listing. For the installer's own pages, add the
    language to `[Languages]` and `[CustomMessages]` in `windows/installer/Ringtime.iss`.
+
+## License
+
+Ringtime is free software under the [MIT License](LICENSE): anyone may use, copy, change and share it.
 
 ## Project settings worth knowing
 
