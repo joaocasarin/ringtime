@@ -241,10 +241,7 @@ The Windows installer isn't signed either, so SmartScreen warns about it until i
 
 ## Code signing policy
 
-Signing of the Windows releases is waiting for SignPath Foundation to accept the project; until then the installer
-is unsigned. Once accepted:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+The Windows installer is unsigned for now. Once the releases are signed:
 
 - Only files built by the **Windows release** workflow in this repository, from `main`, are signed: Ringtime's own
   programs and the installer. Nothing built on a personal computer is signed.
