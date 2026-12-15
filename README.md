@@ -184,7 +184,7 @@ playing sounds, posting notifications, a real key press, dragging with a real mo
 
 Mac and Windows are released apart, each with its own version and tags (`mac-v0.3.0`, `windows-v0.1.0`; the older
 `v0.1.0` and `v0.2.0` are Mac releases). In GitHub, open **Actions › Mac release** or **Actions › Windows release ›
-Run workflow** and type the version (like `0.2.0`).
+Run workflow** and type the version as `x.y.z`.
 - **Mac release** runs the Mac tests, builds the app for Apple Silicon and Intel, and publishes the .dmg.
 - **Windows release** runs the Windows tests and publishes one installer for x64 and Arm64.
 

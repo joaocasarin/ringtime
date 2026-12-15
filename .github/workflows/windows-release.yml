@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to publish, like 0.2.0
+        description: Version to publish, as x.y.z (tagged windows-vx.y.z)
         required: true
         type: string
       prerelease:
