@@ -92,6 +92,45 @@ public sealed class SharedCaseTests
         Assert.Equal(file.Sounds, TimerOptions.Sounds);
     }
 
+    // Mirror sizes
+
+    public sealed record AreaSize(int Width, int Height);
+
+    public sealed record MirrorResizeCase(SharedCases.Rect Start, int DeltaX, double Scale, AreaSize Area, SharedCases.Rect Frame);
+
+    public sealed record MirrorStartCase(SharedCases.Rect Work, double Scale, AreaSize Picked, SharedCases.Rect Frame);
+
+    public sealed record MirrorMetricsFile(List<MirrorResizeCase> Resize, List<MirrorStartCase> Start);
+
+    public static TheoryData<MirrorResizeCase> MirrorResizeCases() =>
+        new(SharedCases.Load<MirrorMetricsFile>("mirror-metrics.json").Resize);
+
+    public static TheoryData<MirrorStartCase> MirrorStartCases() =>
+        new(SharedCases.Load<MirrorMetricsFile>("mirror-metrics.json").Start);
+
+    [Theory]
+    [MemberData(nameof(MirrorResizeCases))]
+    public void MirrorResizeMatchesSharedCase(MirrorResizeCase resizeCase) =>
+        Assert.Equal(
+            ToFrame(resizeCase.Frame),
+            MirrorMetrics.Resized(
+                ToFrame(resizeCase.Start),
+                resizeCase.DeltaX,
+                resizeCase.Scale,
+                new MirrorArea(0, 0, resizeCase.Area.Width, resizeCase.Area.Height)));
+
+    [Theory]
+    [MemberData(nameof(MirrorStartCases))]
+    public void MirrorStartFrameMatchesSharedCase(MirrorStartCase startCase)
+    {
+        var work = startCase.Work;
+        var screen = new ScreenArea((int)work.Left, (int)work.Top, (int)work.Width, (int)work.Height);
+
+        Assert.Equal(
+            ToFrame(startCase.Frame),
+            MirrorMetrics.StartFrame(screen, startCase.Scale, new MirrorArea(0, 0, startCase.Picked.Width, startCase.Picked.Height)));
+    }
+
     private static OverlayFrame ToFrame(SharedCases.Rect rect) =>
         new((int)rect.Left, (int)rect.Top, (int)rect.Width, (int)rect.Height);
 

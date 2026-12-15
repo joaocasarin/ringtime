@@ -39,4 +39,9 @@ enum L10n: String, CaseIterable {
 
     // Shortcut warning (main window)
     case shortcutsBlockedMessage, shortcutsBlockedButton
+
+    // Mirrors (Windows only for now)
+    case timersTab, mirrorsTab, addMirrorHelp, addMirrorButton, mirrorEmptyState
+    case mirrorName, mirrorWaiting, mirrorOnlyInFrontNote, mirrorOnlyInFront
+    case mirrorStripWaiting, mirrorStripOpacity, removeMirror, mirrorPickHint, mirrorNoWindow
 }

@@ -4,7 +4,9 @@ A minimal timer aggregator for items that expire, like rings and amulets in Tibi
 Each timer is a small click-through overlay on top of the game. When it hits zero you hear a sound,
 its border blinks and a notification offers **Restart** or **Stop**.
 
-Ringtime is only a stopwatch: it never reads the game client, never looks at the screen and never sends keys to the game.
+Ringtime is only a stopwatch: it never reads the game client and never sends keys to the game.
+On Windows it can also **mirror** a small part of the game window, like the ring slot, next to your timers
+(see [Mirrors](#mirrors-windows)). Windows itself draws the mirror; Ringtime never reads its pixels.
 
 Made by [casarin.dev](https://casarin.dev).
 
@@ -71,6 +73,33 @@ On Windows, a shortcut another app already holds can't reach Ringtime: the main 
 Overlays can't be resized past limits that keep the time readable and the overlay off most of the screen.
 Changing the language restarts Ringtime; timers keep running.
 
+## Mirrors (Windows)
+
+A mirror shows a part of another window, like the ring or amulet slot, live and on top of everything, wherever you
+place it. It works like a timer overlay: click-through, moved and resized in edit mode.
+
+1. Click the mirror button next to **+** at the top of the main window. The screen dims.
+2. Drag over the part you want to mirror. The mirror appears at twice that size, centered on that screen, in edit mode.
+3. Drag it into place and resize it from its bottom-right corner; it keeps the shape of the area. Press **Esc** when you're done.
+
+In edit mode, the **Mirrors** tab has an opacity slider for each mirror (the mouse wheel over the mirror does the same),
+and **Show only while … is in front**, which hides the mirror while another program is in front or its window is minimized.
+Remove a mirror with the trash button in the list or the ✕ on its strip.
+
+A mirror belongs to a window, not to a spot on the screen, so it keeps showing the same part when the window moves or
+something covers it. When that program closes, the mirror waits, and it comes back by itself when the program opens a
+window again: the one with the same title first (so with two game clients each mirror finds its own character), or else
+the program's top window.
+
+Limits:
+
+- Like the overlays, mirrors can't show a game in exclusive full screen; use a window or a borderless window.
+- A minimized window has no picture: the mirror freezes on its last frame, or hides with **Show only while … is in front**.
+- If the program reopens with another size or layout, the mirrored part may be off. Remove the mirror and make it again.
+- The mouse pointer isn't part of the window's picture, so it doesn't show in the mirror.
+- With **Show only while … is in front** and two screens, clicking a window on the other screen hides the mirror, even
+  though the game is still visible.
+
 ## Code
 
 ```
@@ -100,11 +129,12 @@ ringtime/
 │   └── build.sh          universal Release build; with a version, also the release .dmg
 └── windows/
     ├── src/
-    │   ├── Ringtime.Core/      everything that doesn't need Windows: TimerStore, the timers and settings
-    │   │                       files, overlay sizes and placement, text keys. Builds and tests on any system.
+    │   ├── Ringtime.Core/      everything that doesn't need Windows: TimerStore, the timers, mirrors and
+    │   │                       settings files, overlay and mirror sizes, text keys. Builds and tests on any system.
     │   └── Ringtime.Windows/   the WPF app
     │       ├── App/            single instance, relaunch, open at sign-in, Esc in edit mode
     │       ├── Overlay/        overlay windows, dragging and resizing
+    │       ├── Mirror/         area picker, mirror windows (DWM thumbnails), finding and reconnecting windows
     │       ├── Alerts/         notifications, the Start menu shortcut they need, global shortcuts
     │       ├── Tray/           tray icon and menu
     │       ├── Views/          main window, editor, settings, about, hover colors
@@ -121,6 +151,7 @@ On both, views call `TimerStore` directly; there are no other layers.
 
 Your timers live outside the project, so every build uses the same timers:
 `~/Library/Application Support/Ringtime/timers.json` on a Mac, `%APPDATA%\Ringtime\timers.json` on Windows.
+Mirrors are in `%APPDATA%\Ringtime\mirrors.json`, next to them.
 
 ## Running from Xcode
 
@@ -173,12 +204,13 @@ On a Mac or Linux only the core tests can run, and the project has to be named:
 cd windows && dotnet test --project tests/Ringtime.Core.Tests
 ```
 
-The tests never touch your real timers or settings: they use temporary folders, and the open-at-sign-in tests
+The tests never touch your real timers, mirrors or settings: they use temporary folders, and the open-at-sign-in tests
 write under a test name in the registry and remove it afterwards. Some register real global shortcuts for a moment;
 if another app holds one of those, the matching test fails.
 
 Not covered on purpose: the parts that only hand work to Windows (loading the windows' XAML, startup, relaunch,
-playing sounds, posting notifications, a real key press, dragging with a real mouse). They are checked by hand.
+playing sounds, posting notifications, a real key press, dragging with a real mouse, drawing a mirror, finding the
+window under an area). They are checked by hand. The mirror's sizes, its reconnect choice and its file are covered.
 
 ## Publishing a release
 
@@ -209,10 +241,7 @@ The Windows installer isn't signed either, so SmartScreen warns about it until i
 
 ## Code signing policy
 
-Signing of the Windows releases is waiting for SignPath Foundation to accept the project; until then the installer
-is unsigned. Once accepted:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+The Windows installer is unsigned for now. Once the releases are signed:
 
 - Only files built by the **Windows release** workflow in this repository, from `main`, are signed: Ringtime's own
   programs and the installer. Nothing built on a personal computer is signed.

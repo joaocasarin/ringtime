@@ -93,22 +93,6 @@ public sealed class TimerStorage
         return timers;
     }
 
-    private sealed class UpperCaseGuidConverter : JsonConverter<Guid>
-    {
-        public override Guid Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            if (reader.TokenType != JsonTokenType.String || !Guid.TryParse(reader.GetString(), out var id))
-            {
-                throw new JsonException("id must be a GUID string.");
-            }
-
-            return id;
-        }
-
-        public override void Write(Utf8JsonWriter writer, Guid value, JsonSerializerOptions options) =>
-            writer.WriteStringValue(value.ToString("D").ToUpperInvariant());
-    }
-
     private sealed class WholeSecondDateConverter : JsonConverter<DateTimeOffset>
     {
         public override DateTimeOffset Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

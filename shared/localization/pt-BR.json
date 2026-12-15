@@ -68,6 +68,21 @@
     "shortcutTakenOnWindows": "{keys} é usado pelo Windows ou por outro app",
     "openKeyboardSettings": "Abrir Atalhos de Teclado…",
     "shortcutsBlockedMessage": "Alguns atalhos não vão funcionar: {keys}.",
-    "shortcutsBlockedButton": "Alterar…"
+    "shortcutsBlockedButton": "Alterar…",
+
+    "timersTab": "Temporizadores",
+    "mirrorsTab": "Espelhos",
+    "addMirrorHelp": "Adicionar espelho",
+    "addMirrorButton": "Adicionar espelho",
+    "mirrorEmptyState": "Espelhe uma parte da tela, como o slot do anel, por cima de tudo.",
+    "mirrorName": "Espelho {number}",
+    "mirrorWaiting": "esperando {program} abrir",
+    "mirrorOnlyInFrontNote": "só com {program} em primeiro plano",
+    "mirrorOnlyInFront": "Mostrar só com {program} em primeiro plano",
+    "mirrorStripWaiting": "Esperando {program}",
+    "mirrorStripOpacity": "Espelho {percent}",
+    "removeMirror": "Remover espelho",
+    "mirrorPickHint": "Arraste sobre a parte da tela que quer espelhar. Esc cancela.",
+    "mirrorNoWindow": "Não há janela ali para espelhar. Arraste sobre outra parte ou aperte Esc."
   }
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using Ringtime.Localization;
+using Ringtime.Mirror;
 using Ringtime.Store;
 using Ringtime.Views.Editor;
 
@@ -12,6 +13,7 @@ public partial class MainWindow : Window
 
     // Rows are kept and updated in place, not rebuilt: rebuilding would end a slider drag in progress.
     private readonly Dictionary<Guid, TimerRow> _rows = [];
+    private readonly Dictionary<MirrorWindow, MirrorRow> _mirrorRows = [];
 
     public MainWindow()
     {
@@ -22,6 +24,9 @@ public partial class MainWindow : Window
         RingtimeApp.Current.Shortcuts.Changed += RefreshShortcutsHint;
         RefreshShortcutsHint();
         RefreshList();
+        RingtimeApp.Current.Mirrors.Changed += RefreshMirrors;
+        _store.Changed += RefreshMirrors;
+        RefreshMirrors();
         // Read on every activation, since Task Manager can turn it off while Ringtime runs.
         Activated += (_, _) => OpenAtLoginBox.IsChecked = RingtimeApp.Current.StartAtLogin.IsOn;
     }
@@ -44,7 +49,43 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnAddClick(object sender, RoutedEventArgs e) => OpenEditor(null);
+    // Each add button opens the tab of what it adds, so the new item is in view.
+    private void OnAddClick(object sender, RoutedEventArgs e)
+    {
+        Tabs.SelectedItem = TimersTab;
+        OpenEditor(null);
+    }
+
+    private void OnMirrorClick(object sender, RoutedEventArgs e)
+    {
+        Tabs.SelectedItem = MirrorsTab;
+        RingtimeApp.Current.Mirrors.Add(this);
+    }
+
+    private void RefreshMirrors()
+    {
+        var mirrors = RingtimeApp.Current.Mirrors.Mirrors;
+        foreach (var gone in _mirrorRows.Keys.Where(mirror => !mirrors.Contains(mirror)).ToList())
+        {
+            MirrorPanel.Children.Remove(_mirrorRows[gone]);
+            _mirrorRows.Remove(gone);
+        }
+
+        for (var index = 0; index < mirrors.Count; index++)
+        {
+            if (!_mirrorRows.TryGetValue(mirrors[index], out var row))
+            {
+                row = new MirrorRow(mirrors[index]);
+                _mirrorRows[mirrors[index]] = row;
+                MirrorPanel.Children.Add(row);
+            }
+
+            row.Update(index, _store.EditMode);
+        }
+
+        MirrorEmptyState.Visibility = mirrors.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        MirrorScroll.Visibility = mirrors.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private void OnOpenAtLoginClick(object sender, RoutedEventArgs e) =>
         RingtimeApp.Current.StartAtLogin.Set(OpenAtLoginBox.IsChecked == true);

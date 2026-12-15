@@ -2,7 +2,8 @@
 
 Ringtime, by casarin.dev (https://casarin.dev).
 A timer aggregator for items that expire (rings, amulets, etc.).
-It is only a stopwatch: it never reads the Tibia client, never looks at the screen and never sends keys to the game.
+It is only a stopwatch: it never reads the Tibia client and never sends keys to the game.
+Mirrors (see Mirror) show part of a window, but the system draws them; the app never reads their pixels.
 
 ## Status (December 2026)
 
@@ -10,12 +11,13 @@ It is only a stopwatch: it never reads the Tibia client, never looks at the scre
 |---|---|
 | macOS app (`mac/`) | **Done**: everything in this file, except where marked otherwise. Tested on every push to `main` and every pull request that changes `mac/`; see "Tests" in `README.md`. |
 | Windows app (`windows/`) | **Done**: everything in this file, except where marked otherwise. Windows 11, x64 and Arm64. Tested on every push to `main` and every pull request that changes `windows/` or `shared/`; see "Tests" in `README.md`. Before its first full release it still gets a hand check on a PC with several screens at different scales, with the game in front. |
+| Mirrors | **Windows: done.** **macOS: planned**, with ScreenCaptureKit, which needs the Screen Recording permission. **Linux: not planned yet.** |
 | Linux app | **Not started.** Icons are ready in `assets/icons/linux/`. |
 | Website | **Not started.** Icons, favicons and manifest are ready in `assets/icons/web/`. |
 | Distribution | Through GitHub releases, published from GitHub Actions; see "Publishing a release" in `README.md`. **Mac: in use.** A .dmg with a universal app (Apple silicon and Intel), not notarized. **Windows: pre-releases.** One installer for x64 and Arm64, per user (no administrator needed), not signed. |
 
 Every app runs the cases in `shared/test-cases/` (time text, countdown, overlay sizes and placement, the timers file,
-sequences of timer actions), so they behave the same.
+sequences of timer actions, mirror sizes), so they behave the same. Mirror sizes run on Windows only until the macOS mirror exists.
 
 Open decisions:
 
@@ -35,7 +37,15 @@ Decided on purpose. These are not bugs or missing features:
 - Windows: opening Ringtime while it is already running only brings the running one's window forward.
 - The parts of each app that only hand work to the system (app startup, relaunch, playing sounds, posting notifications,
   opening windows, receiving a real key press) have no automated tests; they are checked by hand.
-  On Windows that also covers loading the windows' XAML and dragging an overlay with a real mouse.
+  On Windows that also covers loading the windows' XAML, dragging an overlay with a real mouse, drawing a mirror and
+  finding the window under an area.
+- A mirror belongs to a window, not to a spot on the screen. The system only mirrors windows; in return the mirror
+  follows the window when it moves and keeps showing when something covers it.
+- A new mirror is twice the size of the picked area: a ring slot is about 32 pixels, hard to read at its own size.
+- Mirrors don't show the mouse pointer: it isn't part of the window's picture.
+- **Show only while … is in front** compares programs, not windows, and is off by default. With two screens it hides the
+  mirror while a window on the other screen is in front, even though the source is still visible: "in front" can be
+  known for sure, "visible" can't.
 
 ## Concepts
 
@@ -87,6 +97,31 @@ Editor values: minutes 0–99 999, seconds 0–59; opacity 15–100 % (default 8
   A Ringtime menu, the timer editor or any other sheet that is open gets Esc first.
 - Overlays are independent and can sit on top of each other.
 
+## Mirror
+
+A live copy of part of another window, on top of everything. Windows: a DWM thumbnail, so Windows draws it and Ringtime
+never copies pixels. macOS (planned): ScreenCaptureKit.
+
+- **Making one**: the mirror button next to **+** dims every screen; dragging a rectangle picks the area (Esc or a right
+  click cancels; a click without a drag does nothing). The area belongs to the top window under its center, skipping
+  Ringtime's own windows, other apps' click-through windows and windows on another virtual desktop. With no window
+  there, the picker stays open and says so. The new mirror is twice the area's size, centered on the usable area of the
+  screen it was picked on, and edit mode turns on.
+- Like an overlay: borderless, always on top, never takes focus, click-through except in edit mode.
+- **Edit mode**: drag to move; the bottom-right corner resizes, keeping the area's shape (the width follows the mouse,
+  never under 16); the mouse wheel steps opacity by 10 %. A strip above shows "Mirror 70%", or "Waiting for {program}"
+  while disconnected, and a ✕ that removes it. The strip and the border are not part of the saved frame.
+- **Opacity** 20–100 % (default 100 %): also a slider in the **Mirrors** tab, shown in edit mode.
+- **Show only while {program} is in front** (off by default): the mirror shows only while a window of the source's program
+  is in front and the source window isn't minimized. It always shows in edit mode and while Ringtime itself is in front.
+  Windows: the system reports focus and minimize changes, so nothing is polled.
+- **Reconnecting**: the source is saved as a program name and a window title, since a window handle dies with its window.
+  While disconnected, the app looks for the program once a second (only a lookup by process name while it isn't running).
+  It picks the program's window with the same title, else its top window, so with two game clients each mirror finds its
+  own character and with one it comes back even after logging in with another character.
+- A mirror whose saved frame isn't on any screen comes back centered on the main screen.
+- The area is in the source window's own physical pixels, from its top-left corner (Windows: the window rect, borders included).
+
 ## Notification
 
 - One notification per timer (identifier = `id`), with **Restart** and **Stop** buttons that act only on that timer.
@@ -130,6 +165,8 @@ Plus **Esc** while in edit mode (see Overlay).
 ## Main window and tray
 
 - Window: timer list, add, edit, remove, reorder, toggle edit mode, open at login, warnings (notifications off, shortcuts taken).
+  Windows: the list has two tabs, **Timers** and **Mirrors**. **+** adds a timer and the mirror button next to it adds a
+  mirror; each opens its own tab.
 - Closing the last app window (main or Settings) does not quit the app: it stays in the menu bar / tray and edit mode turns off.
   Closing a menu, an overlay or the About panel doesn't count.
 - Windows: clicking the tray icon opens the main window.
@@ -155,7 +192,7 @@ macOS: `~/Library/Application Support/Ringtime/timers.json`
 Windows: `%APPDATA%\Ringtime\timers.json` · Linux: `~/.config/Ringtime/timers.json`
 
 Settings (language, shortcut modifiers) are kept apart from the timers: in the app's preferences on macOS, and in
-`settings.json` next to `timers.json` on Windows.
+`settings.json` next to `timers.json` on Windows. Mirrors are in `mirrors.json`, next to `timers.json` (see the end of this section).
 
 ```json
 [
@@ -187,3 +224,25 @@ from Segoe Fluent Icons (or Segoe UI Symbol, where Fluent has none) and plays a 
 - Fields missing from an older file get their default value. A timer without `frame` gets the default spot for its place in the list.
 - A file that can't be read is kept as `timers-unreadable-<date>.json` before anything can overwrite it, and the app starts with no timers.
 - On the Mac, timers saved under the app's previous name (`TibiaTimers/timers.json`) are copied over once.
+
+Mirrors, `mirrors.json`, written the same way as `timers.json` (shortly after a change, at quit, `id` in upper case,
+an unreadable file kept as `mirrors-unreadable-<date>.json`). A file with no mirrors is never created.
+
+```json
+[
+  {
+    "id": "0A1B…-UUID",
+    "program": "client",
+    "title": "Tibia - Knight",
+    "area": { "x": 1200, "y": 300, "width": 32, "height": 32 },
+    "frame": { "x": 928, "y": 488, "width": 64, "height": 64 },
+    "opacity": 1,
+    "onlyWithSourceInFront": false
+  }
+]
+```
+
+- `program` is the process name and `title` the window title when the area was picked.
+- `area` is in the source window's physical pixels; `frame` follows the same rules as a timer's `frame`.
+- `onlyWithSourceInFront` missing means `false`. A mirror without `program`, `title`, `area` or `frame`, or with an empty
+  `area`, makes the whole file unreadable.
