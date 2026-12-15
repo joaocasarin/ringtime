@@ -12,6 +12,9 @@ final class MirrorManager {
     private(set) var mirrors: [MirrorItem] = []
     /// The mirrors showing a live window; the others wait for their app.
     private(set) var connected: Set<UUID> = []
+    /// True while mirrors can't capture for lack of the Screen Recording permission, so the main window says so.
+    /// Ad hoc signed builds lose the permission with every update, while System Settings still shows it on.
+    private(set) var needsScreenRecording = false
 
     @ObservationIgnored private let store: TimerStore
     @ObservationIgnored private let storage: MirrorStorage
@@ -68,7 +71,10 @@ final class MirrorManager {
     /// Asks for screen recording the first time; picking an area needs it to read other apps' window titles,
     /// and mirroring needs it to capture.
     func add() async {
-        guard ScreenRecording.isAllowed || ScreenRecording.ask() else { return }
+        guard ScreenRecording.isAllowed || ScreenRecording.ask() else {
+            needsScreenRecording = true
+            return
+        }
         let appWindows = NSApp.windows.filter { $0.isVisible && $0.isAppWindow }
         // The main window steps aside, so the area behind it can be picked.
         for window in appWindows { window.orderOut(nil) }
@@ -182,7 +188,12 @@ final class MirrorManager {
 
     private func reconnect() {
         // Without the permission every capture would fail; the mirrors wait until it is given.
-        guard ScreenRecording.isAllowed else {
+        let isAllowed = ScreenRecording.isAllowed
+        // Shown for saved mirrors; with none, only once adding one was turned down.
+        let needs = !isAllowed && (!mirrors.isEmpty || needsScreenRecording)
+        // Checked every second, so the view is told only when it changes.
+        if needs != needsScreenRecording { needsScreenRecording = needs }
+        guard isAllowed else {
             if !mirrors.isEmpty, !loggedNoPermission {
                 logger.notice("Mirror: waiting for the Screen Recording permission")
                 loggedNoPermission = true

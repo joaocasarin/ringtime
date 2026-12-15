@@ -32,6 +32,10 @@ enum SystemSettings {
         open("x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(bundleID)")
     }
 
+    static func openScreenRecording() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+    }
+
     static func openKeyboardShortcuts() {
         open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
     }

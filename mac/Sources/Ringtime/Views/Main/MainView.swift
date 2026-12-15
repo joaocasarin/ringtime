@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(TimerStore.self) private var store
+    @Environment(MirrorManager.self) private var mirrors
     @Environment(\.openSettings) private var openSettings
     @State private var tab = MainTab.timers
 
@@ -24,6 +25,14 @@ struct MainView: View {
                     message: tr(.shortcutsBlockedMessage, ["keys": blockedShortcuts.map(\.keys).joined(separator: ", ")]),
                     buttonTitle: tr(.shortcutsBlockedButton),
                     action: { SettingsWindow.open(openSettings) }
+                )
+            }
+            if mirrors.needsScreenRecording {
+                NoticeBar(
+                    icon: "rectangle.dashed.badge.record",
+                    message: tr(.screenRecordingOffMessage),
+                    buttonTitle: tr(.screenRecordingOffButton),
+                    action: SystemSettings.openScreenRecording
                 )
             }
             Divider()

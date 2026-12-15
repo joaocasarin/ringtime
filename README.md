@@ -5,8 +5,8 @@ Each timer is a small click-through overlay on top of the game. When it hits zer
 its border blinks and a notification offers **Restart** or **Stop**.
 
 Ringtime is only a stopwatch: it never reads the game client and never sends keys to the game.
-On Windows it can also **mirror** a small part of the game window, like the ring slot, next to your timers
-(see [Mirrors](#mirrors-windows)). Windows itself draws the mirror; Ringtime never reads its pixels.
+It can also **mirror** a small part of the game window, like the ring slot, next to your timers
+(see [Mirrors](#mirrors)). The system draws or captures the mirror straight to the screen; Ringtime never reads its pixels.
 
 Made by [casarin.dev](https://casarin.dev).
 
@@ -73,7 +73,7 @@ On Windows, a shortcut another app already holds can't reach Ringtime: the main 
 Overlays can't be resized past limits that keep the time readable and the overlay off most of the screen.
 Changing the language restarts Ringtime; timers keep running.
 
-## Mirrors (Windows)
+## Mirrors
 
 A mirror shows a part of another window, like the ring or amulet slot, live and on top of everything, wherever you
 place it. It works like a timer overlay: click-through, moved and resized in edit mode.
@@ -86,6 +86,13 @@ In edit mode, the **Mirrors** tab has an opacity slider for each mirror (the mou
 and **Show only while … is in front**, which hides the mirror while another program is in front or its window is minimized.
 Remove a mirror with the trash button in the list or the ✕ on its strip.
 
+On a Mac, mirrors need the **Screen Recording** permission, since macOS lets an app show another app's window only
+by capturing it. The first mirror asks for it; turn Ringtime on, then quit and reopen Ringtime. macOS asks you again
+from time to time to confirm it (macOS 15 Sequoia and later). Ringtime isn't signed by Apple, so **after each update**
+macOS stops honoring the permission even though System Settings still shows it on: the main window then shows a notice.
+Open **System Settings › Privacy & Security › Screen Recording**, remove Ringtime with **−**, add it again with **+**,
+and reopen Ringtime.
+
 A mirror belongs to a window, not to a spot on the screen, so it keeps showing the same part when the window moves or
 something covers it. When that program closes, the mirror waits, and it comes back by itself when the program opens a
 window again: the one with the same title first (so with two game clients each mirror finds its own character), or else
@@ -93,7 +100,7 @@ the program's top window.
 
 Limits:
 
-- Like the overlays, mirrors can't show a game in exclusive full screen; use a window or a borderless window.
+- On Windows, like the overlays, mirrors can't show a game in exclusive full screen; use a window or a borderless window.
 - A minimized window has no picture: the mirror freezes on its last frame, or hides with **Show only while … is in front**.
 - If the program reopens with another size or layout, the mirrored part may be off. Remove the mirror and make it again.
 - The mouse pointer isn't part of the window's picture, so it doesn't show in the mirror.
@@ -115,7 +122,8 @@ ringtime/
 │   │   ├── App/          startup, windows, relaunch, Esc in edit mode
 │   │   ├── Models/       timer data, overlay frame, shortcut modifiers, icon and sound choices
 │   │   ├── Store/        TimerStore (state and actions), the timers file, settings, overlay placement
-│   │   ├── Overlay/      overlay windows, dragging and resizing, size limits
+│   │   ├── Overlay/      overlay windows, dragging and resizing, size limits, mirror sizes
+│   │   ├── Mirror/       area picker, mirror windows, screen capture, finding and reconnecting windows
 │   │   ├── Alerts/       notifications and global shortcuts
 │   │   ├── Localization/ text keys, language files, tr()
 │   │   ├── Views/        main window, editor, menu bar, settings
@@ -151,7 +159,7 @@ On both, views call `TimerStore` directly; there are no other layers.
 
 Your timers live outside the project, so every build uses the same timers:
 `~/Library/Application Support/Ringtime/timers.json` on a Mac, `%APPDATA%\Ringtime\timers.json` on Windows.
-Mirrors are in `%APPDATA%\Ringtime\mirrors.json`, next to them.
+Mirrors are in `mirrors.json`, next to them.
 
 ## Running from Xcode
 
@@ -160,6 +168,9 @@ Open `mac/Ringtime.xcodeproj` and press ⌘R. No Apple developer account is need
 - Quit any other running Ringtime first: two copies show double overlays and fight over the shortcuts.
 - Changing the language restarts the app, and the new instance is no longer attached to Xcode. Press ⌘R again to debug it.
 - Logs are under the subsystem `dev.casarin.ringtime`, in Xcode's console or in Console.app.
+- Each build is signed ad hoc, so macOS ties the Screen Recording permission to that exact build. When mirrors stay
+  on "Waiting for…" after a rebuild, quit Ringtime, run `tccutil reset ScreenCapture dev.casarin.ringtime`, and give
+  the permission again. Other copies of the app (like `mac/build/Ringtime.app`) can take the permission instead; delete them.
 
 ## Running on Windows
 
@@ -189,7 +200,8 @@ Some tests register real global shortcuts (⌃⌥⌘1…9, ⌥⇧⌘1…9 and Es
 those, the matching test fails.
 
 Not covered on purpose: the parts that only hand work to macOS (startup, relaunch, playing sounds,
-posting notifications, opening windows, a real key press). They are checked by hand.
+posting notifications, opening windows, a real key press, capturing a mirror, finding the window under an area).
+They are checked by hand. The mirror's sizes, its reconnect choice and its file are covered.
 
 With Xcode open on the same project, `xcodebuild` has occasionally kept running after the tests passed.
 Stop it with ⌃C; the results printed above are valid.
