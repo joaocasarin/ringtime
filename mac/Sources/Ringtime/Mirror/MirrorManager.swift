@@ -2,6 +2,7 @@ import AppKit
 import CoreGraphics
 import IOSurface
 import Observation
+import OSLog
 
 /// The mirrors on screen, saved in mirrors.json. They follow the timers' edit mode, so one toggle edits every
 /// overlay. A mirror whose window closed waits for its app to open a window again and reconnects by itself.
@@ -20,6 +21,8 @@ final class MirrorManager {
     @ObservationIgnored private var streams: [UUID: MirrorStream] = [:]
     @ObservationIgnored private var ticker: Timer?
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    /// Logged once, not every second.
+    @ObservationIgnored private var loggedNoPermission = false
 
     private struct Source {
         let windowID: CGWindowID
@@ -179,7 +182,18 @@ final class MirrorManager {
 
     private func reconnect() {
         // Without the permission every capture would fail; the mirrors wait until it is given.
-        guard ScreenRecording.isAllowed else { return }
+        guard ScreenRecording.isAllowed else {
+            if !mirrors.isEmpty, !loggedNoPermission {
+                logger.notice("Mirror: waiting for the Screen Recording permission")
+                loggedNoPermission = true
+            }
+            return
+        }
+        loggedNoPermission = false
+        // Capture doesn't always report that its window closed, so a closed window is noticed here too.
+        for (id, source) in sources where !SourceWindow.exists(source.windowID) {
+            lost(id)
+        }
         for item in mirrors where !connected.contains(item.id) {
             guard let found = SourceWindow.find(program: item.program, title: item.title) else { continue }
             connect(item.id, to: Source(windowID: found.id, processID: found.processID))
@@ -196,6 +210,7 @@ final class MirrorManager {
         streams[id] = stream
         sources[id] = source
         connected.insert(id)
+        logger.notice("Mirror: connected to \(item.program, privacy: .public) window \(source.windowID)")
         stream.start(windowID: source.windowID, area: item.area, scale: panel.screen?.backingScaleFactor ?? 2)
         show(item)
         updateVisibility()
@@ -203,6 +218,7 @@ final class MirrorManager {
 
     /// The window closed, or capture stopped: the mirror waits for its app again.
     private func lost(_ id: UUID) {
+        logger.notice("Mirror: lost its window, waiting for it to open again")
         disconnect(id)
         if let item = item(id) { show(item) }
     }

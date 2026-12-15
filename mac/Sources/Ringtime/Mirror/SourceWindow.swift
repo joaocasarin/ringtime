@@ -40,8 +40,14 @@ struct SourceWindow: Equatable {
 
     /// Whether the window is on screen now; a minimized window or one on another Space is not.
     static func isOnScreen(_ id: CGWindowID) -> Bool {
-        let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
-        return info?.first?[kCGWindowIsOnscreen as String] as? Bool ?? false
+        info(id)?[kCGWindowIsOnscreen as String] as? Bool ?? false
+    }
+
+    /// Whether the window still exists, on screen or not.
+    static func exists(_ id: CGWindowID) -> Bool { info(id) != nil }
+
+    private static func info(_ id: CGWindowID) -> [String: Any]? {
+        (CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]])?.first
     }
 
     private struct Listed {
