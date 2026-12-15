@@ -3,12 +3,13 @@ import SwiftUI
 struct MainView: View {
     @Environment(TimerStore.self) private var store
     @Environment(\.openSettings) private var openSettings
+    @State private var tab = MainTab.timers
 
     var body: some View {
         @Bindable var store = store
 
         VStack(spacing: 0) {
-            MainHeader()
+            MainHeader(tab: $tab)
             if store.notificationsBlocked {
                 NoticeBar(
                     icon: "bell.slash.fill",
@@ -26,7 +27,10 @@ struct MainView: View {
                 )
             }
             Divider()
-            TimerList()
+            switch tab {
+            case .timers: TimerList()
+            case .mirrors: MirrorList()
+            }
             Divider()
             MainFooter()
         }

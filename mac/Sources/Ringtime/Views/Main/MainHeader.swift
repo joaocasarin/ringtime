@@ -3,6 +3,7 @@ import SwiftUI
 struct MainHeader: View {
     @Environment(TimerStore.self) private var store
     @Environment(MirrorManager.self) private var mirrors
+    @Binding var tab: MainTab
 
     var body: some View {
         @Bindable var store = store
@@ -15,11 +16,17 @@ struct MainHeader: View {
                     Label(tr(.editOverlays), systemImage: "rectangle.dashed")
                 }
                 .toggleStyle(.button)
-                Button { store.beginNew() } label: {
+                Button {
+                    tab = .timers
+                    store.beginNew()
+                } label: {
                     Image(systemName: "plus").frame(width: 16, height: 16)
                 }
                 .help(tr(.addTimerHelp))
-                Button { Task { await mirrors.add() } } label: {
+                Button {
+                    tab = .mirrors
+                    Task { await mirrors.add() }
+                } label: {
                     Image(systemName: "rectangle.on.rectangle").frame(width: 16, height: 16)
                 }
                 .help(tr(.addMirrorHelp))
@@ -29,6 +36,14 @@ struct MainHeader: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Picker(selection: $tab) {
+                Text(tr(.timersTab)).tag(MainTab.timers)
+                Text(tr(.mirrorsTab)).tag(MainTab.mirrors)
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
         .padding(14)
     }

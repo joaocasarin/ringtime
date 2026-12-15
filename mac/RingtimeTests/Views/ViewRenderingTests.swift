@@ -77,6 +77,28 @@ struct ViewRenderingTests {
         try render(SettingsView(), store: makeStore())
     }
 
+    @Test("Mirrors tab with no mirrors yet")
+    func emptyMirrorList() throws {
+        try render(MirrorList().frame(width: 460, height: 300), store: makeStore())
+    }
+
+    @Test(
+        "Mirror row, connected or waiting, in and out of edit mode",
+        arguments: [(true, false), (false, false), (true, true), (false, true)]
+    )
+    func mirrorRow(isConnected: Bool, editMode: Bool) throws {
+        let store = makeStore()
+        store.editMode = editMode
+        let mirror = MirrorItem(
+            program: "com.example.game",
+            title: "Game - Knight",
+            area: MirrorArea(x: 10, y: 20, width: 32, height: 32),
+            frame: OverlayFrame(CGRect(x: 0, y: 0, width: 64, height: 64)),
+            onlyWithSourceInFront: true
+        )
+        try render(MirrorRow(mirror: mirror, index: 0, isConnected: isConnected).frame(width: 436), store: store)
+    }
+
     @Test("Menu bar menu")
     func menuBar() throws {
         try render(VStack { MenuBarView() }, store: makeStore())
