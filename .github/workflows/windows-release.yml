@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to publish, like 0.2.0
+        description: Version to publish, as x.y.z (tagged windows-vx.y.z)
         required: true
         type: string
       prerelease:
@@ -99,7 +99,8 @@ jobs:
           ## Install
 
           1. Download **Ringtime-Setup-$VERSION.exe** below and open it.
-          2. Windows may warn that it protected your PC, because the installer isn't signed.
+          2. Windows may warn that it protected your PC, because the installer isn't signed yet
+             (see [Code signing policy](https://github.com/$GITHUB_REPOSITORY#code-signing-policy)).
              Click **More info**, then **Run anyway**.
           3. Follow the installer. It needs no administrator rights. Ringtime then opens and stays in the tray, next to the clock.
 
