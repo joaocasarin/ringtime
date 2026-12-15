@@ -43,4 +43,9 @@ public enum L10n
 
     // Shortcut warning (main window)
     ShortcutsBlockedMessage, ShortcutsBlockedButton,
+
+    // Mirrors (Windows only for now)
+    TimersTab, MirrorsTab, AddMirrorHelp, AddMirrorButton, MirrorEmptyState,
+    MirrorName, MirrorWaiting, MirrorOnlyInFrontNote, MirrorOnlyInFront,
+    MirrorStripWaiting, MirrorStripOpacity, RemoveMirror, MirrorPickHint, MirrorNoWindow,
 }

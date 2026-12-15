@@ -3,9 +3,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Ringtime.Localization;
 using Ringtime.Models;
 using Ringtime.Overlay;
 using Ringtime.Support;
+using Ringtime.Views;
 
 namespace Ringtime.Mirror;
 
@@ -201,7 +203,7 @@ internal sealed class MirrorWindow : Window
             Padding = new Thickness(6, 0, 6, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Cursor = Cursors.Hand,
-            ToolTip = "Remove mirror",
+            ToolTip = TrExtension.Get(L10n.RemoveMirror),
         };
         remove.MouseLeftButtonDown += (_, e) =>
         {
@@ -225,7 +227,9 @@ internal sealed class MirrorWindow : Window
     }
 
     private void RenderTitle() =>
-        _title.Text = _source == 0 ? $"Waiting for {Program}" : $"Mirror {Math.Round(_mirrorOpacity * 100)}%";
+        _title.Text = _source == 0
+            ? TrExtension.Get(L10n.MirrorStripWaiting, new Dictionary<string, string> { ["program"] = Program })
+            : TrExtension.Get(L10n.MirrorStripOpacity, new Dictionary<string, string> { ["percent"] = PercentFormat.ToText(_mirrorOpacity) });
 
     private void Place(OverlayFrame frame)
     {

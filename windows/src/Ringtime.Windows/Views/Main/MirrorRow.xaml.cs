@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Ringtime.Localization;
 using Ringtime.Mirror;
 using Ringtime.Models;
 using Ringtime.Support;
@@ -25,7 +26,8 @@ public partial class MirrorRow : UserControl
 
     public void Update(int index, bool editMode)
     {
-        NameText.Text = $"Mirror {index + 1}";
+        var program = new Dictionary<string, string> { ["program"] = _mirror.Program };
+        NameText.Text = TrExtension.Get(L10n.MirrorName, new Dictionary<string, string> { ["number"] = $"{index + 1}" });
         var area = _mirror.Area;
         var parts = new List<string>
         {
@@ -34,17 +36,17 @@ public partial class MirrorRow : UserControl
         };
         if (!_mirror.IsConnected)
         {
-            parts.Add($"waiting for {_mirror.Program} to open");
+            parts.Add(TrExtension.Get(L10n.MirrorWaiting, program));
         }
 
         if (_mirror.OnlyWithSourceInFront)
         {
-            parts.Add($"only with {_mirror.Program} in front");
+            parts.Add(TrExtension.Get(L10n.MirrorOnlyInFrontNote, program));
         }
 
         Subtitle.Text = string.Join(" · ", parts);
         EditOptions.Visibility = editMode ? Visibility.Visible : Visibility.Collapsed;
-        OnlyInFrontBox.Content = $"Show only while {_mirror.Program} is in front";
+        OnlyInFrontBox.Content = TrExtension.Get(L10n.MirrorOnlyInFront, program);
         OnlyInFrontBox.IsChecked = _mirror.OnlyWithSourceInFront;
         _syncingOpacity = true;
         OpacitySlider.Value = _mirror.MirrorOpacity;

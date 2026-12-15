@@ -51,16 +51,11 @@ internal sealed class MirrorManager
     public void Add(Window mainWindow)
     {
         mainWindow.Hide();
-        var area = AreaPicker.Pick();
+        SourceWindow? source = null;
+        var area = AreaPicker.Pick(picked => (source = SourceWindow.Under(picked)) is not null);
         RingtimeApp.Current.ShowMainWindow();
-        if (area is not { } screenArea)
+        if (area is not { } screenArea || source is null)
         {
-            return;
-        }
-
-        if (SourceWindow.Under(screenArea) is not { } source)
-        {
-            Log.Info("Mirror: no window under the picked area");
             return;
         }
 

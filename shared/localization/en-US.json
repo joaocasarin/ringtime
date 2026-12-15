@@ -68,6 +68,21 @@
     "shortcutTakenOnWindows": "{keys} is used by Windows or another app",
     "openKeyboardSettings": "Open Keyboard Shortcuts…",
     "shortcutsBlockedMessage": "Some shortcuts won't work: {keys}.",
-    "shortcutsBlockedButton": "Change…"
+    "shortcutsBlockedButton": "Change…",
+
+    "timersTab": "Timers",
+    "mirrorsTab": "Mirrors",
+    "addMirrorHelp": "Add mirror",
+    "addMirrorButton": "Add mirror",
+    "mirrorEmptyState": "Mirror a part of the screen, like your ring slot, on top of everything.",
+    "mirrorName": "Mirror {number}",
+    "mirrorWaiting": "waiting for {program} to open",
+    "mirrorOnlyInFrontNote": "only while {program} is in front",
+    "mirrorOnlyInFront": "Show only while {program} is in front",
+    "mirrorStripWaiting": "Waiting for {program}",
+    "mirrorStripOpacity": "Mirror {percent}",
+    "removeMirror": "Remove mirror",
+    "mirrorPickHint": "Drag over the part of the screen to mirror. Esc cancels.",
+    "mirrorNoWindow": "There's no window there to mirror. Drag over another part, or press Esc."
   }
 }

@@ -1,6 +1,7 @@
 <UserControl x:Class="Ringtime.Views.Main.MirrorRow"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Ringtime.Views">
     <Border Margin="0,0,0,8"
             Padding="10"
             CornerRadius="10"
@@ -41,7 +42,7 @@
 
                 <Button Grid.Column="2"
                         Style="{DynamicResource GlyphButton}"
-                        ToolTip="Remove mirror"
+                        ToolTip="{v:Tr RemoveMirror}"
                         Click="OnRemove">
                     <TextBlock FontFamily="Segoe Fluent Icons" FontSize="14" Text="&#xE74D;" />
                 </Button>

@@ -41,7 +41,7 @@
                         MinWidth="0"
                         MinHeight="0"
                         VerticalAlignment="Stretch"
-                        ToolTip="Add mirror"
+                        ToolTip="{v:Tr AddMirrorHelp}"
                         Click="OnMirrorClick">
                     <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7F4;" />
                 </Button>
@@ -74,7 +74,7 @@
         <Separator DockPanel.Dock="Bottom" />
 
         <TabControl x:Name="Tabs" Margin="8,6,8,0">
-            <TabItem x:Name="TimersTab" Header="Timers">
+            <TabItem x:Name="TimersTab" Header="{v:Tr TimersTab}">
                 <Grid>
                     <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="TimerPanel" Margin="12,12,12,4" />
@@ -101,7 +101,7 @@
                 </Grid>
             </TabItem>
 
-            <TabItem x:Name="MirrorsTab" Header="Mirrors">
+            <TabItem x:Name="MirrorsTab" Header="{v:Tr MirrorsTab}">
                 <Grid>
                     <ScrollViewer x:Name="MirrorScroll" VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="MirrorPanel" Margin="4,12,4,4" />
@@ -115,14 +115,14 @@
                                    Text="&#xE7F4;"
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="Mirror a part of the screen, like your ring slot, on top of everything."
+                        <TextBlock Text="{v:Tr MirrorEmptyState}"
                                    Margin="0,8,0,8"
                                    MaxWidth="260"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Button Content="Add mirror"
+                        <Button Content="{v:Tr AddMirrorButton}"
                                 Padding="12,4"
                                 HorizontalAlignment="Center"
                                 Click="OnMirrorClick" />
