@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using Ringtime.Alerts;
 using Ringtime.App;
 using Ringtime.Localization;
+using Ringtime.Mirror;
 using Ringtime.Overlay;
 using Ringtime.Store;
 using Ringtime.Support;
@@ -39,6 +40,8 @@ public partial class RingtimeApp : Application
     public ShortcutSettings Shortcuts { get; private set; } = null!;
 
     public AppWindows AppWindows { get; private set; } = null!;
+
+    internal MirrorManager Mirrors { get; private set; } = null!;
 
     public StartAtLogin StartAtLogin { get; } = new();
 
@@ -107,6 +110,7 @@ public partial class RingtimeApp : Application
         AppPalette.Apply(this);
         AppWindows = new AppWindows(Store, () => Quitting);
         StartHotKeys();
+        Mirrors = new MirrorManager(Store, folder);
         MainWindow = new MainWindow();
         AppWindows.Track(MainWindow);
         StartAlerts();

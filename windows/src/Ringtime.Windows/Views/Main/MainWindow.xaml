@@ -14,6 +14,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{v:Tr MainTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <ToggleButton Grid.Column="1"
@@ -22,16 +23,27 @@
                               Margin="0,0,6,0"
                               VerticalAlignment="Stretch"
                               IsChecked="{Binding EditMode, Mode=TwoWay}" />
-                <!-- Stretched to the row, which the toggle's text sets, so both buttons are the same height. -->
+                <!-- Stretched to the row, which the toggle's text sets, so all buttons are the same height. -->
                 <Button Grid.Column="2"
                         Width="36"
                         Padding="0"
                         MinWidth="0"
                         MinHeight="0"
+                        Margin="0,0,6,0"
                         VerticalAlignment="Stretch"
                         ToolTip="{v:Tr AddTimerHelp}"
                         Click="OnAddClick">
                     <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE710;" />
+                </Button>
+                <Button Grid.Column="3"
+                        Width="36"
+                        Padding="0"
+                        MinWidth="0"
+                        MinHeight="0"
+                        VerticalAlignment="Stretch"
+                        ToolTip="Add mirror"
+                        Click="OnMirrorClick">
+                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7F4;" />
                 </Button>
             </Grid>
             <TextBlock x:Name="EditHint"
@@ -61,29 +73,62 @@
         </DockPanel>
         <Separator DockPanel.Dock="Bottom" />
 
-        <Grid>
-            <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="TimerPanel" Margin="12,12,12,4" />
-            </ScrollViewer>
+        <TabControl x:Name="Tabs" Margin="8,6,8,0">
+            <TabItem x:Name="TimersTab" Header="Timers">
+                <Grid>
+                    <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="TimerPanel" Margin="12,12,12,4" />
+                    </ScrollViewer>
 
-            <StackPanel x:Name="EmptyState"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Visibility="Collapsed">
-                <TextBlock FontFamily="Segoe Fluent Icons"
-                           FontSize="34"
-                           Text="&#xE916;"
-                           HorizontalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <TextBlock Text="{v:Tr EmptyState}"
-                           Margin="0,8,0,8"
-                           HorizontalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <Button Content="{v:Tr AddTimerButton}"
-                        Padding="12,4"
-                        HorizontalAlignment="Center"
-                        Click="OnAddClick" />
-            </StackPanel>
-        </Grid>
+                    <StackPanel x:Name="EmptyState"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Visibility="Collapsed">
+                        <TextBlock FontFamily="Segoe Fluent Icons"
+                                   FontSize="34"
+                                   Text="&#xE916;"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{v:Tr EmptyState}"
+                                   Margin="0,8,0,8"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button Content="{v:Tr AddTimerButton}"
+                                Padding="12,4"
+                                HorizontalAlignment="Center"
+                                Click="OnAddClick" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="MirrorsTab" Header="Mirrors">
+                <Grid>
+                    <ScrollViewer x:Name="MirrorScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="MirrorPanel" Margin="4,12,4,4" />
+                    </ScrollViewer>
+
+                    <StackPanel x:Name="MirrorEmptyState"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock FontFamily="Segoe Fluent Icons"
+                                   FontSize="34"
+                                   Text="&#xE7F4;"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Mirror a part of the screen, like your ring slot, on top of everything."
+                                   Margin="0,8,0,8"
+                                   MaxWidth="260"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button Content="Add mirror"
+                                Padding="12,4"
+                                HorizontalAlignment="Center"
+                                Click="OnMirrorClick" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

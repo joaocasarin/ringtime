@@ -16,17 +16,25 @@ internal sealed class OverlayDragResize
     private readonly Func<OverlayFrame> _frame;
     private readonly Action<OverlayFrame> _move;
     private readonly Action<OverlayFrame> _finish;
+    private readonly Func<OverlayFrame, int, int, double, OverlayFrame> _resized;
     private bool _isEnabled;
     private bool _isResizing;
     private Native.POINT _startMouse;
     private OverlayFrame _startFrame;
 
-    public OverlayDragResize(Window window, Func<OverlayFrame> frame, Action<OverlayFrame> move, Action<OverlayFrame> finish)
+    /// <param name="resized">The frame for a corner drag of (deltaX, deltaY) physical pixels at a screen scale, which is where each kind of overlay puts its size limits.</param>
+    public OverlayDragResize(
+        Window window,
+        Func<OverlayFrame> frame,
+        Action<OverlayFrame> move,
+        Action<OverlayFrame> finish,
+        Func<OverlayFrame, int, int, double, OverlayFrame> resized)
     {
         _window = window;
         _frame = frame;
         _move = move;
         _finish = finish;
+        _resized = resized;
         window.MouseLeftButtonDown += OnMouseDown;
         window.MouseMove += OnMouseMove;
         window.MouseLeftButtonUp += (_, _) => Finish();
@@ -90,7 +98,7 @@ internal sealed class OverlayDragResize
         var deltaX = mouse.X - _startMouse.X;
         var deltaY = mouse.Y - _startMouse.Y;
         _move(_isResizing
-            ? OverlayMetrics.Resized(_startFrame, deltaX, deltaY, VisualTreeHelper.GetDpi(_window).DpiScaleX)
+            ? _resized(_startFrame, deltaX, deltaY, VisualTreeHelper.GetDpi(_window).DpiScaleX)
             : _startFrame with { X = _startFrame.X + deltaX, Y = _startFrame.Y + deltaY });
     }
 

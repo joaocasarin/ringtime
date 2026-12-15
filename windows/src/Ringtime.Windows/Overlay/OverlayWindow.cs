@@ -44,7 +44,7 @@ internal sealed class OverlayWindow : Window
         Content = _root;
 
         _frame = frame;
-        _dragResize = new OverlayDragResize(this, () => _frame, Place, chosen => FrameChosen?.Invoke(chosen));
+        _dragResize = new OverlayDragResize(this, () => _frame, Place, chosen => FrameChosen?.Invoke(chosen), OverlayMetrics.Resized);
         ApplySize();
 
         SourceInitialized += (_, _) =>
