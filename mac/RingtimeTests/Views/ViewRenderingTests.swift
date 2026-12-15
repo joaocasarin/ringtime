@@ -24,7 +24,9 @@ struct ViewRenderingTests {
     /// Lays the view out and draws it in a hosting view, as a window does, and returns its size.
     @discardableResult
     private func render(_ view: some View, store: TimerStore) throws -> CGSize {
-        let host = NSHostingView(rootView: view.environment(store))
+        // Never started, so it reads no file; its storage is the test's folder anyway.
+        let mirrors = MirrorManager(store: store, storage: MirrorStorage(folder: folder.url))
+        let host = NSHostingView(rootView: view.environment(store).environment(mirrors))
         host.frame.size = host.fittingSize
         host.layoutSubtreeIfNeeded()
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))

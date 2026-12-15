@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = TimerStore()
+    private(set) lazy var mirrors = MirrorManager(store: store)
     private var overlays: OverlayManager?
     private let notifications = NotificationManager()
     private let hotKeys = HotKeyManager()
@@ -29,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         guard !isRunningTests else { return }
         store.saveNow()
+        mirrors.saveNow()
     }
 
     private func connectStore() {
@@ -36,8 +38,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.overlays = overlays
         let escapeEndsEditing = EscapeEndsEditing(store: store, hotKeys: hotKeys)
         self.escapeEndsEditing = escapeEndsEditing
-        store.onChange = { [weak overlays, weak escapeEndsEditing] in
+        let mirrors = mirrors
+        store.onChange = { [weak overlays, weak escapeEndsEditing, weak mirrors] in
             overlays?.sync()
+            mirrors?.sync()
             escapeEndsEditing?.update()
         }
         store.onTimeUp = { [weak self] timer in
@@ -48,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.notifications.dismissNotification(of: timerID)
         }
         overlays.sync()
+        mirrors.start()
         escapeEndsEditing.start()
     }
 

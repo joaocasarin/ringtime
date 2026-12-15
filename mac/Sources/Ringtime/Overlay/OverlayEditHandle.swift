@@ -9,6 +9,11 @@ final class OverlayEditHandle: NSView {
     var stripHeight: CGFloat = 0
     /// The mouse position on screen. Global rather than per event, which keeps drags smooth while the window moves.
     var mouseLocation: () -> NSPoint = { NSEvent.mouseLocation }
+    /// The size after dragging the bottom-right corner from `start` by (deltaX, deltaY), without the strip.
+    /// Each kind of overlay keeps its own limits: a timer stays readable, a mirror keeps its area's shape.
+    var resizedSize: (_ start: CGSize, _ deltaX: CGFloat, _ deltaY: CGFloat) -> CGSize = { start, deltaX, deltaY in
+        OverlayMetrics.allowedSize(CGSize(width: start.width + deltaX, height: start.height - deltaY))
+    }
     private(set) var isTracking = false
 
     private var isResizing = false
@@ -76,10 +81,8 @@ final class OverlayEditHandle: NSView {
 
         if isResizing {
             // Keeps the top-left corner in place (screen y grows upward).
-            let timerSize = OverlayMetrics.allowedSize(CGSize(
-                width: dragStartFrame.width + deltaX,
-                height: dragStartFrame.height - stripHeight - deltaY
-            ))
+            let startSize = CGSize(width: dragStartFrame.width, height: dragStartFrame.height - stripHeight)
+            let timerSize = resizedSize(startSize, deltaX, deltaY)
             let height = timerSize.height + stripHeight
             let resized = CGRect(
                 x: dragStartFrame.minX, y: dragStartFrame.maxY - height, width: timerSize.width, height: height

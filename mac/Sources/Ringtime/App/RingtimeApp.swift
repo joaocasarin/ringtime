@@ -8,6 +8,7 @@ struct RingtimeApp: App {
         Window("Ringtime", id: MainWindow.id) {
             MainView()
                 .environment(delegate.store)
+                .environment(delegate.mirrors)
         }
         .windowResizability(.contentSize)
         .defaultPosition(.center)
