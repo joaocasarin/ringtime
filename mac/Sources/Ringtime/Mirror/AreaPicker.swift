@@ -6,12 +6,17 @@ import AppKit
 /// so the user can drag again right away.
 final class AreaPicker {
     private static let minSide: CGFloat = 4
+    private static let escapeKey: UInt16 = 53
     /// The one open now; kept here so it lives until the user is done.
     private static var current: AreaPicker?
 
     private let accepts: (CGRect) -> Bool
     private let finish: (CGRect?) -> Void
     private var panels: [AreaPickerPanel] = []
+    /// Esc cancels whichever screen's panel has the keyboard, so it is watched for the whole app while picking.
+    private var escapeMonitor: Any?
+    /// The caller waits for exactly one answer, so a second close (Esc and a right click together) does nothing.
+    private var isClosed = false
     private(set) var selection: CGRect?
     private(set) var hint = tr(.mirrorPickHint)
     private var dragStart: CGPoint?
@@ -34,6 +39,11 @@ final class AreaPicker {
 
     private func open() {
         panels = NSScreen.screens.map { AreaPickerPanel(screen: $0, picker: self) }
+        escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard event.keyCode == Self.escapeKey else { return event }
+            self?.cancel()
+            return nil
+        }
         NSApp.activate(ignoringOtherApps: true)
         for panel in panels { panel.orderFrontRegardless() }
         panels.first { $0.frame.contains(NSEvent.mouseLocation) }?.makeKey() ?? panels.first?.makeKey()
@@ -64,9 +74,17 @@ final class AreaPicker {
         close(with: area)
     }
 
-    fileprivate func cancel() { close(with: nil) }
+    fileprivate func cancel() {
+        // A right click or Esc in the middle of a drag cancels the drag too.
+        dragStart = nil
+        close(with: nil)
+    }
 
     private func close(with area: CGRect?) {
+        guard !isClosed else { return }
+        isClosed = true
+        if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+        escapeMonitor = nil
         for panel in panels { panel.orderOut(nil) }
         panels = []
         if Self.current === self { Self.current = nil }
@@ -132,10 +150,6 @@ private final class AreaPickerView: NSView {
     override func mouseDragged(with event: NSEvent) { picker?.mouseDragged(to: NSEvent.mouseLocation) }
     override func mouseUp(with event: NSEvent) { picker?.mouseUp(at: NSEvent.mouseLocation) }
     override func rightMouseDown(with event: NSEvent) { picker?.cancel() }
-
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { picker?.cancel() } else { super.keyDown(with: event) } // 53 is Esc.
-    }
 
     override func draw(_ dirtyRect: NSRect) {
         Self.dim.setFill()
