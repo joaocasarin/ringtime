@@ -18,6 +18,8 @@ internal sealed class MirrorManager
     private readonly MirrorStorage _storage;
     private readonly List<MirrorWindow> _windows = [];
     private readonly ForegroundWatcher _foreground = new();
+    // A burst of changes, like dragging the opacity slider, is written once, as the timers are.
+    private readonly DispatcherTimer _saveTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
 
     public MirrorManager(TimerStore store, string folder)
     {
@@ -25,6 +27,7 @@ internal sealed class MirrorManager
         _storage = new MirrorStorage(folder);
         store.Changed += SyncEditMode;
         _foreground.Changed += UpdateVisibility;
+        _saveTimer.Tick += (_, _) => SaveNow();
 
         foreach (var item in _storage.Load())
         {
@@ -73,45 +76,62 @@ internal sealed class MirrorManager
         // Turned on so the new mirror can be dragged into place right away.
         _store.EditMode = true;
         UpdateVisibility();
-        Save();
+        ScheduleSave();
     }
 
     public void Remove(MirrorWindow window)
     {
         _windows.Remove(window);
         window.Close();
-        Save();
+        ScheduleSave();
     }
 
     public void SetOpacity(MirrorWindow window, double opacity)
     {
         window.MirrorOpacity = opacity;
-        Save();
+        ScheduleSave();
     }
 
     public void SetOnlyWithSourceInFront(MirrorWindow window, bool onlyWithSourceInFront)
     {
         window.OnlyWithSourceInFront = onlyWithSourceInFront;
         UpdateVisibility();
-        Save();
+        ScheduleSave();
     }
 
     private void Show(MirrorWindow window)
     {
         window.RemoveRequested += Remove;
-        window.Changed += Save;
+        window.Changed += ScheduleSave;
         window.SetEditMode(_store.EditMode);
         _windows.Add(window);
         window.Show();
     }
 
-    private void Save()
+    /// <summary>
+    /// Writes a pending change at once; the app calls it on exit so the last change isn't lost. With nothing
+    /// pending it writes nothing, so someone who never made a mirror gets no mirrors.json.
+    /// </summary>
+    public void SaveNow()
     {
+        if (!_saveTimer.IsEnabled)
+        {
+            return;
+        }
+
+        _saveTimer.Stop();
         if (!_storage.Save(_windows.Select(window => window.Item).ToList()))
         {
             Log.Error("Could not save mirrors.json");
+            // Tried again later, so a moment of a locked file doesn't lose the change until the next edit.
+            _saveTimer.Start();
         }
+    }
 
+    private void ScheduleSave()
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
         Changed?.Invoke();
     }
 

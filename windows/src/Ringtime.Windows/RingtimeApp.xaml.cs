@@ -138,6 +138,7 @@ public partial class RingtimeApp : Application
         if (_instance is not null)
         {
             Store.SaveNow();
+            Mirrors?.SaveNow();
         }
 
         _notifications?.Dispose();
