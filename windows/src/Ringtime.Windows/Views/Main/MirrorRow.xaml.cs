@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Ringtime.Mirror;
+using Ringtime.Models;
 using Ringtime.Support;
 
 namespace Ringtime.Views.Main;
@@ -17,7 +18,8 @@ public partial class MirrorRow : UserControl
         _mirror = mirror;
         // Setting the range moves the slider's value, which must not count as the user picking an opacity.
         _syncingOpacity = true;
-        OpacitySlider.Minimum = MirrorWindow.MinOpacity;
+        OpacitySlider.Minimum = MirrorItem.MinOpacity;
+        OpacitySlider.Maximum = MirrorItem.MaxOpacity;
         _syncingOpacity = false;
     }
 
@@ -28,7 +30,7 @@ public partial class MirrorRow : UserControl
         var parts = new List<string>
         {
             _mirror.SourceTitle.Length > 0 ? _mirror.SourceTitle : _mirror.Program,
-            $"{area.Right - area.Left} × {area.Bottom - area.Top} px",
+            $"{area.Width} × {area.Height} px",
         };
         if (!_mirror.IsConnected)
         {

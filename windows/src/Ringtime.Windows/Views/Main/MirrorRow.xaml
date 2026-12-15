@@ -54,7 +54,6 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Slider x:Name="OpacitySlider"
-                            Maximum="1"
                             VerticalAlignment="Center"
                             ValueChanged="OnOpacityChanged" />
                     <TextBlock x:Name="OpacityValue"

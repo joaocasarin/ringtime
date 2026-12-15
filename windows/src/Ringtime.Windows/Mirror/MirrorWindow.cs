@@ -16,10 +16,7 @@ namespace Ringtime.Mirror;
 /// </summary>
 internal sealed class MirrorWindow : Window
 {
-    private const double SmallestWidth = 16;
     private const double EditBorder = 2;
-    private const double OpacityStep = 0.1;
-    public const double MinOpacity = 0.2;
 
     private static readonly Brush Teal = Frozen(new SolidColorBrush(Color.FromRgb(0x32, 0xE0, 0xD1)));
     private static readonly Brush Navy = Frozen(new SolidColorBrush(Color.FromRgb(0x0A, 0x22, 0x39)));
@@ -46,15 +43,15 @@ internal sealed class MirrorWindow : Window
     private nint _thumbnail;
     private double _mirrorOpacity = 1;
 
-    public MirrorWindow(MirrorRecord record)
+    public MirrorWindow(MirrorItem item)
     {
-        _id = record.Id;
-        Program = record.Program;
-        SourceTitle = record.Title;
-        Area = record.Area;
-        _frame = record.Frame;
-        _mirrorOpacity = Math.Clamp(record.Opacity, MinOpacity, 1);
-        OnlyWithSourceInFront = record.OnlyWithSourceInFront;
+        _id = item.Id;
+        Program = item.Program;
+        SourceTitle = item.Title;
+        Area = item.Area;
+        _frame = item.Frame;
+        _mirrorOpacity = Math.Clamp(item.Opacity, MirrorItem.MinOpacity, MirrorItem.MaxOpacity);
+        OnlyWithSourceInFront = item.OnlyWithSourceInFront;
         WindowStyle = WindowStyle.None;
         // The same see-through window as the timer overlays, whose click-through already works; the
         // mirror's opacity is then the thumbnail's own, with the game showing through.
@@ -78,7 +75,7 @@ internal sealed class MirrorWindow : Window
         {
             _frame = chosen;
             Changed?.Invoke();
-        }, Resized);
+        }, (start, deltaX, _, scale) => MirrorMetrics.Resized(start, deltaX, scale, Area));
         ApplySize();
 
         SourceInitialized += (_, _) =>
@@ -102,7 +99,7 @@ internal sealed class MirrorWindow : Window
 
     public string SourceTitle { get; }
 
-    public Native.RECT Area { get; }
+    public MirrorArea Area { get; }
 
     /// <summary>False once the mirrored window closes, until the program opens a window again.</summary>
     public bool IsConnected => _source != 0 && Native.IsWindow(_source);
@@ -113,14 +110,23 @@ internal sealed class MirrorWindow : Window
     /// <summary>Hides the mirror while another program is in front, as when the game is minimized.</summary>
     public bool OnlyWithSourceInFront { get; set; }
 
-    public MirrorRecord Record => new(_id, Program, SourceTitle, Area, _frame, _mirrorOpacity, OnlyWithSourceInFront);
+    public MirrorItem Item => new()
+    {
+        Id = _id,
+        Program = Program,
+        Title = SourceTitle,
+        Area = Area,
+        Frame = _frame,
+        Opacity = _mirrorOpacity,
+        OnlyWithSourceInFront = OnlyWithSourceInFront,
+    };
 
     public double MirrorOpacity
     {
         get => _mirrorOpacity;
         set
         {
-            _mirrorOpacity = Math.Clamp(value, MinOpacity, 1);
+            _mirrorOpacity = Math.Clamp(value, MirrorItem.MinOpacity, MirrorItem.MaxOpacity);
             RenderTitle();
             UpdateThumbnail();
         }
@@ -134,8 +140,6 @@ internal sealed class MirrorWindow : Window
     /// </summary>
     public bool SourceIsInFront(int frontProcess) =>
         IsConnected && _sourceProcess == frontProcess && !Native.IsIconic(_source);
-
-    private double AspectRatio => (double)(Area.Bottom - Area.Top) / (Area.Right - Area.Left);
 
     public void Connect(nint source)
     {
@@ -215,24 +219,13 @@ internal sealed class MirrorWindow : Window
             return;
         }
 
-        MirrorOpacity = (Math.Round(_mirrorOpacity / OpacityStep) + Math.Sign(e.Delta)) * OpacityStep;
+        MirrorOpacity = MirrorMetrics.StepOpacity(_mirrorOpacity, e.Delta);
         Changed?.Invoke();
         e.Handled = true;
     }
 
     private void RenderTitle() =>
         _title.Text = _source == 0 ? $"Waiting for {Program}" : $"Mirror {Math.Round(_mirrorOpacity * 100)}%";
-
-    // The width leads and the height follows the picked area, so the mirror never looks stretched.
-    private OverlayFrame Resized(OverlayFrame start, int deltaX, int deltaY, double scale)
-    {
-        var width = Math.Max(SmallestWidth, start.Width + deltaX / scale);
-        return start with
-        {
-            Width = (int)Math.Round(width, MidpointRounding.AwayFromZero),
-            Height = (int)Math.Round(width * AspectRatio, MidpointRounding.AwayFromZero),
-        };
-    }
 
     private void Place(OverlayFrame frame)
     {
@@ -285,7 +278,7 @@ internal sealed class MirrorWindow : Window
                 Right = (int)Math.Round((left + _frame.Width) * dpi.DpiScaleX),
                 Bottom = (int)Math.Round((top + _frame.Height) * dpi.DpiScaleY),
             },
-            Source = Area,
+            Source = new Native.RECT { Left = Area.X, Top = Area.Y, Right = Area.X + Area.Width, Bottom = Area.Y + Area.Height },
             Opacity = (byte)Math.Round(_mirrorOpacity * 255),
             Visible = 1,
             SourceClientAreaOnly = 0,

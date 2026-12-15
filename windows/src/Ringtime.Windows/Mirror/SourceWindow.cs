@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using Ringtime.Models;
+using Ringtime.Overlay;
 using Ringtime.Support;
 
 namespace Ringtime.Mirror;
@@ -7,7 +9,7 @@ namespace Ringtime.Mirror;
 /// DWM mirrors windows, not screen areas, so a picked area becomes the window under its center plus the area
 /// in that window's own coordinates. The mirror then follows the window even when something covers it.
 /// </summary>
-internal sealed record SourceWindow(nint Handle, Native.RECT Area, string Program, string Title)
+internal sealed record SourceWindow(nint Handle, MirrorArea Area, string Program, string Title)
 {
     public static SourceWindow? Under(Native.RECT screenArea)
     {
@@ -23,24 +25,18 @@ internal sealed record SourceWindow(nint Handle, Native.RECT Area, string Progra
                 continue;
             }
 
-            Native.GetWindowThreadProcessId(window, out var processId);
-            var area = new Native.RECT
-            {
-                Left = screenArea.Left - bounds.Left,
-                Top = screenArea.Top - bounds.Top,
-                Right = screenArea.Right - bounds.Left,
-                Bottom = screenArea.Bottom - bounds.Top,
-            };
-            return new SourceWindow(window, area, ProgramOf(processId), TitleOf(window));
+            var area = new MirrorArea(
+                screenArea.Left - bounds.Left,
+                screenArea.Top - bounds.Top,
+                screenArea.Right - screenArea.Left,
+                screenArea.Bottom - screenArea.Top);
+            return new SourceWindow(window, area, ProgramOf(ProcessOf(window)), TitleOf(window));
         }
 
         return null;
     }
 
-    /// <summary>
-    /// A window of the program, preferring one with the same title, so with two game clients open each mirror
-    /// goes back to its own character. 0 while the program isn't running.
-    /// </summary>
+    /// <summary>The window a mirror reconnects to (see <see cref="MirrorSourceChoice"/>); 0 while the program isn't running.</summary>
     public static nint Find(string program, string title)
     {
         var processes = Process.GetProcessesByName(program);
@@ -55,27 +51,10 @@ internal sealed record SourceWindow(nint Handle, Native.RECT Area, string Progra
             return 0;
         }
 
-        nint first = 0;
-        foreach (var window in Mirrorable())
-        {
-            Native.GetWindowThreadProcessId(window, out var processId);
-            if (!processIds.Contains(processId))
-            {
-                continue;
-            }
-
-            if (TitleOf(window) == title)
-            {
-                return window;
-            }
-
-            if (first == 0)
-            {
-                first = window;
-            }
-        }
-
-        return first;
+        var windowsOfProgram = Mirrorable()
+            .Where(window => processIds.Contains(ProcessOf(window)))
+            .Select(window => (window, TitleOf(window)));
+        return MirrorSourceChoice.Pick(windowsOfProgram, title) ?? 0;
     }
 
     private static IEnumerable<nint> Mirrorable()
@@ -87,6 +66,12 @@ internal sealed record SourceWindow(nint Handle, Native.RECT Area, string Progra
                 yield return window;
             }
         }
+    }
+
+    private static int ProcessOf(nint window)
+    {
+        Native.GetWindowThreadProcessId(window, out var processId);
+        return processId;
     }
 
     private static string ProgramOf(int processId)
@@ -118,8 +103,7 @@ internal sealed record SourceWindow(nint Handle, Native.RECT Area, string Progra
             return false;
         }
 
-        Native.GetWindowThreadProcessId(window, out var processId);
-        if (processId == Environment.ProcessId)
+        if (ProcessOf(window) == Environment.ProcessId)
         {
             return false;
         }
