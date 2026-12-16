@@ -41,7 +41,7 @@ final class MirrorStream: NSObject, @MainActor SCStreamOutput, SCStreamDelegate 
                 try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: .main)
                 try await stream.startCapture()
                 guard generation == started else {
-                    stream.stopCapture { _ in }
+                    try? await stream.stopCapture()
                     return
                 }
                 self.stream = stream
