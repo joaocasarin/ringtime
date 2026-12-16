@@ -73,6 +73,59 @@ struct SharedCaseTests {
         let cases: [Case]
     }
 
+    // MARK: Mirrors
+
+    /// The shared cases are in physical pixels with a screen scale; the Mac works in points, so positions and
+    /// mouse movements are divided by the scale. Sizes are already in points.
+    nonisolated struct MirrorMetricsFile: Decodable, Sendable {
+        struct Size: Decodable, Sendable {
+            let width, height: Double
+        }
+
+        struct ResizeCase: Decodable, Sendable, CustomTestStringConvertible {
+            let start: SharedCases.Rect
+            let deltaX: Double
+            let scale: Double
+            let area: Size
+            let frame: SharedCases.Rect
+            var testDescription: String { "\(start.width) wide, +\(deltaX) at \(scale)x" }
+        }
+
+        struct StartCase: Decodable, Sendable, CustomTestStringConvertible {
+            let work: SharedCases.Rect
+            let scale: Double
+            let picked: Size
+            let frame: SharedCases.Rect
+            var testDescription: String { "\(picked.width) × \(picked.height) at \(scale)x" }
+        }
+
+        let resize: [ResizeCase]
+        let start: [StartCase]
+    }
+
+    @Test("Resizing a mirror", arguments: SharedCases.load(MirrorMetricsFile.self, from: "mirror-metrics.json").resize)
+    func mirrorResize(_ testCase: MirrorMetricsFile.ResizeCase) {
+        let resized = MirrorMetrics.resized(
+            testCase.start.inPoints(scale: testCase.scale).macRect,
+            deltaX: testCase.deltaX / testCase.scale,
+            area: CGSize(width: testCase.area.width, height: testCase.area.height)
+        )
+        #expect(resized == testCase.frame.inPoints(scale: testCase.scale).macRect)
+    }
+
+    @Test("Where a new mirror appears", arguments: SharedCases.load(MirrorMetricsFile.self, from: "mirror-metrics.json").start)
+    func mirrorStart(_ testCase: MirrorMetricsFile.StartCase) {
+        let work = testCase.work
+        let screen = SharedCases.Rect(
+            left: work.left / testCase.scale, top: work.top / testCase.scale,
+            width: work.width / testCase.scale, height: work.height / testCase.scale
+        )
+        let picked = CGSize(width: testCase.picked.width / testCase.scale, height: testCase.picked.height / testCase.scale)
+        #expect(
+            MirrorMetrics.startFrame(on: screen.macRect, picked: picked) == testCase.frame.inPoints(scale: testCase.scale).macRect
+        )
+    }
+
     @Test("Where new overlays appear", arguments: SharedCases.load(Placement.self, from: "overlay-placement.json").cases)
     func placement(_ testCase: Placement.Case) {
         #expect(OverlayPlacement.defaultFrame(slot: testCase.slot, on: testCase.area.macRect) == testCase.frame.macRect)

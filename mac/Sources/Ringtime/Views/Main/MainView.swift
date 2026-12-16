@@ -2,13 +2,15 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(TimerStore.self) private var store
+    @Environment(MirrorManager.self) private var mirrors
     @Environment(\.openSettings) private var openSettings
+    @State private var tab = MainTab.timers
 
     var body: some View {
         @Bindable var store = store
 
         VStack(spacing: 0) {
-            MainHeader()
+            MainHeader(tab: $tab)
             if store.notificationsBlocked {
                 NoticeBar(
                     icon: "bell.slash.fill",
@@ -25,8 +27,19 @@ struct MainView: View {
                     action: { SettingsWindow.open(openSettings) }
                 )
             }
+            if mirrors.needsScreenRecording {
+                NoticeBar(
+                    icon: "rectangle.dashed.badge.record",
+                    message: tr(.screenRecordingOffMessage),
+                    buttonTitle: tr(.screenRecordingOffButton),
+                    action: SystemSettings.openScreenRecording
+                )
+            }
             Divider()
-            TimerList()
+            switch tab {
+            case .timers: TimerList()
+            case .mirrors: MirrorList()
+            }
             Divider()
             MainFooter()
         }

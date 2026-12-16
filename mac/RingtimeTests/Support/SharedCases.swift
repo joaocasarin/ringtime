@@ -25,5 +25,8 @@ nonisolated enum SharedCases {
 
         /// The same rectangle in macOS screen coordinates (bottom-left origin, y growing up), mirrored around y = 0.
         var macRect: CGRect { CGRect(x: left, y: -(top + height), width: width, height: height) }
+
+        /// A frame of the shared cases, whose position is in physical pixels and size in points, all in points.
+        func inPoints(scale: Double) -> Rect { Rect(left: left / scale, top: top / scale, width: width, height: height) }
     }
 }

@@ -83,6 +83,9 @@
     "mirrorStripOpacity": "Mirror {percent}",
     "removeMirror": "Remove mirror",
     "mirrorPickHint": "Drag over the part of the screen to mirror. Esc cancels.",
-    "mirrorNoWindow": "There's no window there to mirror. Drag over another part, or press Esc."
+    "mirrorNoWindow": "There's no window there to mirror. Drag over another part, or press Esc.",
+
+    "screenRecordingOffMessage": "Mirrors need the Screen Recording permission. After an update, remove Ringtime from that list and add it again, then reopen Ringtime.",
+    "screenRecordingOffButton": "Open Settings…"
   }
 }

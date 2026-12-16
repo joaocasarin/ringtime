@@ -83,6 +83,9 @@
     "mirrorStripOpacity": "Espelho {percent}",
     "removeMirror": "Remover espelho",
     "mirrorPickHint": "Arraste sobre a parte da tela que quer espelhar. Esc cancela.",
-    "mirrorNoWindow": "Não há janela ali para espelhar. Arraste sobre outra parte ou aperte Esc."
+    "mirrorNoWindow": "Não há janela ali para espelhar. Arraste sobre outra parte ou aperte Esc.",
+
+    "screenRecordingOffMessage": "Os espelhos precisam da permissão Gravação de Tela. Depois de uma atualização, remova o Ringtime dessa lista, adicione de novo e reabra o Ringtime.",
+    "screenRecordingOffButton": "Abrir Ajustes…"
   }
 }
