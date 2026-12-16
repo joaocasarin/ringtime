@@ -38,12 +38,13 @@ if [ -n "$version" ]; then
   ditto "$app" "$stage/Ringtime.app"
   ln -s /Applications "$stage/Applications"
   rm -f "build/$dmg.sha256"
-  # hdiutil sometimes fails with "Resource busy" on CI machines; a retry is enough.
-  for attempt in 1 2 3; do
+  # hdiutil sometimes fails with "Resource busy" on CI machines, at times for a while; retries spaced out get through.
+  # Not -quiet: that hides why it failed.
+  for attempt in 1 2 3 4 5; do
     rm -f "build/$dmg"
-    hdiutil create -quiet -volname "Ringtime $version" -srcfolder "$stage" -fs HFS+ -format UDZO "build/$dmg" && break
-    [ "$attempt" -lt 3 ] || fail "hdiutil could not create the disk image"
-    sleep 5
+    hdiutil create -volname "Ringtime $version" -srcfolder "$stage" -fs HFS+ -format UDZO "build/$dmg" > /dev/null && break
+    [ "$attempt" -lt 5 ] || fail "hdiutil could not create the disk image"
+    sleep $((attempt * 10))
   done
 
   hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "build/$dmg"
